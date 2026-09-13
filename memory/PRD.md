@@ -30,9 +30,18 @@ l'extension et ajoute le plugin par défaut. Doit être testable dans la preview
 - **Image dans la pop-up de bienvenue** : bannière (data URI webp 960x512, ~17KB, autonome) ajoutée via
   `banner:` du `showChangelogModal` de BDVencord + fallback `<img>` dans le `showConfirmationModal`.
   Constante `SPARKLE_BANNER` en tête de AutoQuest.plugin.js.
-- Version plugin bumpée 1.5.0 -> 1.5.1 pour forcer le réaffichage de la pop-up (clé `sparkleWelcomeVersion`).
-- Sparkle.exe reconstruit (SFX 7z + stub icône) et servi via /api/installer/download (~78.9 MB).
+- CORRECTION bannière : au 1er coup, mauvais asset embarqué (photo des .exe). Bon asset = l'étoile Sparkle
+  (a2/51xxleoq_image.png 1440x1080). Rebannière 960x512 webp ~5.4KB. Version bumpée -> 1.5.2 pour réaffichage.
+- **Icône du .exe** : le patch précédent (make_icon_inplace.py) ne marchait pas. wine+rcedit inutilisable dans le pod
+  (wine 8.0 Debian, WoW64 cassé, rcedit exit 53). Solution retenue : `build_icon_inplace.py` remplace IN-PLACE
+  (mêmes offsets/tailles) les 2 RT_ICON du stub `7zSD.sfx.bak` (32x32 et 16x16, 4bpp/16 couleurs = 744 et 296 octets
+  exacts) par une étoile Sparkle blanche sur dégradé bleu/violet, quantifiée 16 couleurs. Zéro chirurgie PE :
+  DIALOG/STRING/VERSION intacts, SFX toujours valide (7z t OK). Puis `cat 7zSD.sfx sfx-config.txt app-archive.7z`.
+  Limite : 4bpp max 32x32 (l'ancien stub 7z ne contient pas de tailles plus grandes) -> upscale flou en très grandes
+  icônes, mais net en vue liste/petites icônes.
+- Sparkle.exe reconstruit et servi via /api/installer/download (~78.9 MB, 200 OK).
 - NON TESTÉ sous Windows (pas d'accès Windows dans le pod) : à valider par l'utilisateur.
+- Scripts utilitaires : /app/desktop/build_icon_inplace.py (pose l'icône), inspect_pe.py (diagnostic ressources).
 
 
 ## Backlog (P1/P2)
