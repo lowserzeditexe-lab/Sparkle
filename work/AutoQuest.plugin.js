@@ -2,7 +2,7 @@
  * @name AutoQuest
  * @author 999none
  * @description Automatically completes Discord quests with an integrated dashboard. Based on aamiaa's quest completion script (aligned with aamiaa gist rev de novembre 2025). Modified: shows all quests, auto-enrolls, status badges, filters, 2-column grid layout, native fetch API.
- * @version 1.5.0
+ * @version 1.5.1
  */
 
 module.exports = (() => {
@@ -11,7 +11,7 @@ module.exports = (() => {
      * ================================================================ */
     const META = {
         name: "AutoQuest",
-        version: "1.5.0",
+        version: "1.5.1",
         description: "Automatically completes Discord quests (aligned with aamiaa gist rev de novembre 2025, video-progress sleep-first pattern).",
         github: "",
         updateUrl: "",

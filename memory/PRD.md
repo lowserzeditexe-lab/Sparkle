@@ -23,6 +23,18 @@ l'extension et ajoute le plugin par défaut. Doit être testable dans la preview
 - Installeur ZIP correct (autoquest on/off, cibles PTB/Canary).
 - Itération : suppression indicateurs d'étapes + slide options ; logo statique à l'install ; intro courte.
 
+## Itération (2026-06, fork actuel)
+- **Activation auto AutoQuest** : `installer.js > enableBdPlugin()` écrit `%APPDATA%\Vencord\settings\settings.json`
+  avec `bdplugins["AutoQuest"]=true` (clé = @name du plugin, structure BDVencord vérifiée sur le code source).
+  Durci : on force aussi `bdplugins["AutoQuest.plugin.js"]=true` (ceinture+bretelles).
+- **Image dans la pop-up de bienvenue** : bannière (data URI webp 960x512, ~17KB, autonome) ajoutée via
+  `banner:` du `showChangelogModal` de BDVencord + fallback `<img>` dans le `showConfirmationModal`.
+  Constante `SPARKLE_BANNER` en tête de AutoQuest.plugin.js.
+- Version plugin bumpée 1.5.0 -> 1.5.1 pour forcer le réaffichage de la pop-up (clé `sparkleWelcomeVersion`).
+- Sparkle.exe reconstruit (SFX 7z + stub icône) et servi via /api/installer/download (~78.9 MB).
+- NON TESTÉ sous Windows (pas d'accès Windows dans le pod) : à valider par l'utilisateur.
+
+
 ## Backlog (P1/P2)
 - Générer un vrai .exe (Inno Setup / Electron) au lieu du ZIP+PS1.
 - Bouton désinstallation.
