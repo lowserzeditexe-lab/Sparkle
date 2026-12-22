@@ -1,5 +1,10 @@
 # Versions
 
+## 1.26.0
+
+- Thèmes Obsidienne, Améthyste et Écarlate avec choix mémorisé.
+- Compagnon compact accessible depuis la barre d’outils, avec raccourci flottant si elle est absente.
+
 ## 1.25.1
 
 - Vérification et installation des mises à jour depuis la bannière Quêtes.

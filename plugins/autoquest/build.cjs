@@ -9,7 +9,7 @@ const wasm = new WebAssembly.Module(bytes);
 if (WebAssembly.Module.imports(wasm).length || new WebAssembly.Instance(wasm).exports.abi() !== 1)
     throw Error("Unexpected core ABI");
 const ui = file => fs.readFileSync(path.join("ui", file));
-const theme = ui("theme.css").toString().replace("__FONT__", ui("instrument-sans-latin-wght-normal.woff2").toString("base64"));
+const theme = (ui("theme.css").toString()+"\n"+ui("companion.css").toString()).replace("__FONT__", ui("instrument-sans-latin-wght-normal.woff2").toString("base64"));
 const js = fs.readFileSync("host.js","utf8")
     .replace("/* AQ_THEME */",()=>theme)
     .replace("/* AQ_MOTION */",()=>ui("contours.js").toString())

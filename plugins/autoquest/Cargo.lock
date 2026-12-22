@@ -4,4 +4,4 @@ version = 4
 
 [[package]]
 name = "autoquest_core"
-version = "1.25.1"
+version = "1.26.0"

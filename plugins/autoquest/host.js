@@ -2,7 +2,7 @@
  * @name AutoQuest
  * @author 999none
  * @description AutoQuest integration for BDVencord with an embedded Rust/WebAssembly core. Based on aamiaa’s quest script.
- * @version 1.25.1
+ * @version 1.26.0
  */
 
 module.exports = (() => {
@@ -11,7 +11,7 @@ module.exports = (() => {
      * ================================================================ */
     const META = {
         name: "AutoQuest",
-        version: "1.25.1",
+        version: "1.26.0",
         description: "Automatically completes Discord quests (aligned with aamiaa gist rev de novembre 2025, video-progress sleep-first pattern).",
         github: "https://github.com/lowserzeditexe-lab/Sparkle",
         updateCheckUrl: "https://api.github.com/repos/lowserzeditexe-lab/Sparkle/releases/latest"
@@ -20,6 +20,8 @@ module.exports = (() => {
 
 
     const DEFAULT_SETTINGS = {
+        theme: "obsidian",
+        companion: true,
         autoComplete: false,
         notifications: true,
         autoUpdate: true,
@@ -458,6 +460,7 @@ module.exports = (() => {
                 BdApi.UI.showToast(this.t("moduleError"), { type: "error" });
             }
 
+            this._applyTheme();
             this._watchPage();
 
             if (this.settings.autoComplete) this.startAutoComplete();
@@ -499,6 +502,8 @@ module.exports = (() => {
             clearInterval(this._routeTimer);
             clearTimeout(this._scanTimer);
             this._closeSettings();
+            this._removeCompanion();
+            if(typeof document!=="undefined"&&document.documentElement?.dataset)delete document.documentElement.dataset.aqTheme;
             this._clearNavBrand();
             this._unmountPage();
 
@@ -519,6 +524,8 @@ module.exports = (() => {
         loadSettings() {
             const saved = BdApi.Data.load(META.name, "settings");
             this.settings = { ...DEFAULT_SETTINGS, ...saved };
+            if (!["obsidian","amethyst","scarlet"].includes(this.settings.theme)) this.settings.theme="obsidian";
+            if(typeof this.settings.companion!=="boolean")this.settings.companion=true;
             if (!["todo","claim","discord"].includes(this.settings.questOrder)) this.settings.questOrder="todo";
             this.settings.maxConcurrent = core.capacity(parseInt(this.settings.maxConcurrent, 10));
         }
@@ -551,6 +558,10 @@ module.exports = (() => {
                     note:fr?"Masque aussi les quêtes qui nécessitent une action manuelle.":"Also hide quests that require manual action."},
                 {id:"hideClaimed",name:fr?"Masquer les quêtes déjà récupérées":"Hide claimed quests",
                     note:fr?"Les récompenses à réclamer restent visibles.":"Unclaimed rewards stay visible."},
+                {id:"theme",name:fr?"Thème":"Theme",note:fr?"Bannière, compagnon et réglages.":"Banner, companion and settings.",
+                    options:[{value:"obsidian",label:fr?"Obsidienne":"Obsidian"},{value:"amethyst",label:fr?"Améthyste":"Amethyst"},{value:"scarlet",label:fr?"Écarlate":"Scarlet"}]},
+                {id:"companion",name:fr?"Compagnon AutoQuest":"AutoQuest companion",
+                    note:fr?"Afficher l’étoile dans la barre d’outils de Discord.":"Show the star in the Discord toolbar."},
                 {id:"notifications",name:"Notifications",
                     note:fr?"Affiche une notification quand une nouvelle quête est disponible.":this.t("settingsNotificationsNote")},
                 {id:"autoUpdate",name:fr?"Vérification automatique":"Automatic update checks",
@@ -561,11 +572,16 @@ module.exports = (() => {
         _setPreference(id, value) {
             if (!Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS,id)) return;
             if (id==="maxConcurrent") value=core.capacity(Number(value));
+            else if (id==="theme") {
+                if(!["obsidian","amethyst","scarlet"].includes(value))return;
+            }
             else if (id==="questOrder") {
                 if (!["todo","claim","discord"].includes(value)) return;
             } else if (typeof value !== "boolean") return;
             if (this.settings[id]===value) return;
             this.settings[id]=value;
+            if(id==="theme")this._applyTheme();
+            if(id==="companion"&&this._running&&typeof document!=="undefined")this._syncCompanion();
             this.saveSettings();
             if (id==="autoUpdate") value ? this._scheduleUpdates(500) : this._clearUpdate();
             if (id==="autoUpdate") this._updateViews.forEach(refresh=>refresh());
@@ -1228,6 +1244,7 @@ module.exports = (() => {
 
         _refresh() {
             this._refreshPage?.();
+            this._refreshCompanion?.();
         }
 
         _clearNavBrand() {
@@ -1268,6 +1285,98 @@ module.exports = (() => {
         }
 
 
+        _applyTheme() {
+            if (typeof document!=="undefined" && this._running)
+                document.documentElement.dataset.aqTheme=this.settings.theme;
+        }
+
+        _syncCompanion() {
+            if (!this._running || !this.settings.companion) return this._removeCompanion();
+            if(this._companion&&!this._companion.isConnected)this._closeCompanion();
+            const bar=document.querySelector('header [class*="toolbar_"],[class*="title_"] [class*="toolbar_"],[class^="toolbar_"]:has([aria-label="Inbox"],[aria-label="Boîte de réception"])');
+            const parent=bar||document.body;
+            let btn=this._companionButton;
+            if (!btn) {
+                btn=this._companionButton=document.createElement("button");
+                btn.type="button";
+                btn.className="aq-companion-toggle";
+                btn.title=this.getLocale().startsWith("fr")?"Compagnon AutoQuest":"AutoQuest companion";
+                btn.setAttribute("aria-label",btn.title);
+                btn.setAttribute("aria-expanded","false");
+                btn.setAttribute("aria-haspopup","dialog");
+                btn.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M10 2Q11 11 20 12Q11 13 10 23Q9 13 0 12Q9 11 10 2M19 0Q19.5 4 24 5Q19.5 6 19 10Q18.5 6 14 5Q18.5 4 19 0"/></svg>';
+                btn.onclick=()=>this._companion?this._closeCompanion():this._openCompanion();
+            }
+            if (btn.parentNode!==parent) {
+                btn.classList.toggle("aq-floating",!bar);
+                if (bar) bar.prepend(btn); else parent.append(btn);
+                this._placeCompanion?.();
+            }
+        }
+
+        _openCompanion() {
+            const btn=this._companionButton;
+            if (!btn || this._companion) return;
+            const panel=this._companion=document.createElement("div");
+            panel.id="aq-companion";
+            panel.tabIndex=-1;
+            panel.setAttribute("role","dialog");
+            panel.setAttribute("aria-label",btn.title);
+            document.body.append(panel);
+            btn.setAttribute("aria-expanded","true");
+            btn.setAttribute("aria-controls",panel.id);
+            this._placeCompanion=()=>{
+                const r=btn.getBoundingClientRect();
+                const x=Math.max(8,Math.min(window.innerWidth-panel.offsetWidth-8,r.right-panel.offsetWidth));
+                const y=btn.classList.contains("aq-floating")?r.top-panel.offsetHeight-10:r.bottom+10;
+                panel.style.left=x+"px";
+                panel.style.top=Math.max(8,Math.min(window.innerHeight-panel.offsetHeight-8,y))+"px";
+            };
+            this._outsideCompanion=e=>{
+                if(this._settingsDialog||panel.contains(e.target)||btn.contains(e.target))return;
+                this._closeCompanion();
+            };
+            this._escapeCompanion=e=>{
+                if(e.key==="Escape"&&!this._settingsDialog){
+                    e.preventDefault();e.stopPropagation();this._closeCompanion();btn.focus();
+                }
+            };
+            window.addEventListener("resize",this._placeCompanion);
+            document.addEventListener("pointerdown",this._outsideCompanion,true);
+            document.addEventListener("keydown",this._escapeCompanion,true);
+            if(typeof ResizeObserver!=="undefined"){
+                this._companionSize=new ResizeObserver(this._placeCompanion);
+                this._companionSize.observe(panel);
+                this._companionSize.observe(btn);
+            }
+            this.renderPage(panel,true);
+            this._placeCompanion();
+            panel.focus({preventScroll:true});
+        }
+
+        _closeCompanion() {
+            if(!this._companion)return;
+            this._companionSize?.disconnect();
+            this._companionSize=null;
+            window.removeEventListener("resize",this._placeCompanion);
+            document.removeEventListener("pointerdown",this._outsideCompanion,true);
+            document.removeEventListener("keydown",this._escapeCompanion,true);
+            this._placeCompanion=this._outsideCompanion=this._escapeCompanion=null;
+            this._companionRoot?.unmount();
+            this._companionRoot=null;
+            this._companion.remove();
+            this._companion=null;
+            this._companionButton?.setAttribute("aria-expanded","false");
+            this._companionButton?.removeAttribute("aria-controls");
+        }
+
+        _removeCompanion() {
+            this._closeCompanion();
+            this._companionButton?.remove();
+            this._companionButton=null;
+        }
+
+
         _watchPage() {
             const scan = () => {
                 if (!this._running || this._scanTimer) return;
@@ -1285,6 +1394,7 @@ module.exports = (() => {
             this.observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["data-quest-id","id","href"]});
             this._routeTimer = setInterval(() => {
                 if (this._navBrand && !this._navBrand.link.isConnected) this._clearNavBrand();
+                if(this.settings.companion && (!this._companionButton?.isConnected || this._companionButton.parentNode===document.body))this._syncCompanion();
                 if (this._path !== location.pathname || this._page && !this._page.isConnected) scan();
             },750);
             scan();
@@ -1347,6 +1457,7 @@ module.exports = (() => {
         }
 
         _scanPage() {
+            this._syncCompanion();
             this._syncNavBrand();
             this._path = location.pathname;
             if (!/\/(?:quest-home|quests)(?:\/|$)/i.test(this._path) && !/^(Quêtes|Quests)\b/i.test(document.title)) return this._unmountPage();
@@ -1725,7 +1836,7 @@ module.exports = (() => {
             const root=this._page.closest("main,[role=main]")??document;
             const previous=this._manualChecks;
             this._scanManualTasks(root);
-            if(previous.size!==this._manualChecks.size || [...previous].some(id=>!this._manualChecks.has(id)))this._refreshPage?.();
+            if(previous.size!==this._manualChecks.size || [...previous].some(id=>!this._manualChecks.has(id)))this._refresh();
             const quests = this.getAllDisplayQuests(true);
             const byId = new Map(quests.map(q => [String(q.id),q]));
             const names = new Map(), chosen = new Map();
@@ -1876,7 +1987,9 @@ module.exports = (() => {
             return rc?.platforms?.length ? rc.platforms : [0];
         }
 
-        renderPage(container) {
+        renderPage(container,compact=false) {
+            const rootKey=compact?"_companionRoot":"_pageRoot";
+            const refreshKey=compact?"_refreshCompanion":"_refreshPage";
             const React = BdApi.React;
             const self = this;
 
@@ -1887,24 +2000,25 @@ module.exports = (() => {
 
                 const [, bump]                  = React.useReducer(x => x + 1, 0);
 
-                self._forceUpdate = bump;
+                if(!compact)self._forceUpdate = bump;
 
                 React.useEffect(() => {
                     const refresh = () => {
                         setAllQuests(self._displayOrder());
-                        self._syncCards?.();
+                        if(!compact)self._syncCards?.();
                     };
                     refresh();
 
                     self._updateViews.add(bump);
-                    self._refreshPage = refresh;
+                    self[refreshKey] = refresh;
                     const iv = setInterval(refresh, 5000);
                     self.modules.QuestsStore?.addChangeListener?.(refresh);
                     return () => {
                         clearInterval(iv);
                         self.modules.QuestsStore?.removeChangeListener?.(refresh);
                         self._updateViews.delete(bump);
-                        self._refreshPage = self._forceUpdate = null;
+                        self[refreshKey]=null;
+                        if(!compact)self._forceUpdate=null;
                     };
                 }, []);
 
@@ -1955,11 +2069,11 @@ module.exports = (() => {
 
             try {
                 if (BdApi.ReactDOM.createRoot) {
-                    this._pageRoot = BdApi.ReactDOM.createRoot(container);
-                    this._pageRoot.render(React.createElement(QuestBar));
+                    this[rootKey] = BdApi.ReactDOM.createRoot(container);
+                    this[rootKey].render(React.createElement(QuestBar));
                 } else {
                     BdApi.ReactDOM.render(React.createElement(QuestBar), container);
-                    this._pageRoot = { unmount: () => BdApi.ReactDOM.unmountComponentAtNode(container) };
+                    this[rootKey] = { unmount: () => BdApi.ReactDOM.unmountComponentAtNode(container) };
                 }
             } catch (err) {
                 console.error("[AutoQuest] QuestBar render error:", err);

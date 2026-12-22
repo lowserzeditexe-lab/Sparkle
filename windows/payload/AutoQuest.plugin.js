@@ -2,7 +2,7 @@
  * @name AutoQuest
  * @author 999none
  * @description AutoQuest integration for BDVencord with an embedded Rust/WebAssembly core. Based on aamiaa’s quest script.
- * @version 1.25.1
+ * @version 1.26.0
  */
 
 module.exports = (() => {
@@ -11,7 +11,7 @@ module.exports = (() => {
      * ================================================================ */
     const META = {
         name: "AutoQuest",
-        version: "1.25.1",
+        version: "1.26.0",
         description: "Automatically completes Discord quests (aligned with aamiaa gist rev de novembre 2025, video-progress sleep-first pattern).",
         github: "https://github.com/lowserzeditexe-lab/Sparkle",
         updateCheckUrl: "https://api.github.com/repos/lowserzeditexe-lab/Sparkle/releases/latest"
@@ -20,6 +20,8 @@ module.exports = (() => {
 
 
     const DEFAULT_SETTINGS = {
+        theme: "obsidian",
+        companion: true,
         autoComplete: false,
         notifications: true,
         autoUpdate: true,
@@ -621,6 +623,87 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .aq-visibility{background:#101010;border:1px solid #303030;border-radius:12px;margin-bottom:14px;padding:0 14px}
 .aq-visibility label{min-height:58px;font-size:15px;gap:12px}
 
+#aq-companion{position:fixed;z-index:10010;container-type:inline-size;width:min(370px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;border-radius:20px;box-shadow:0 12px 48px #0009;outline:none;scrollbar-width:thin;-webkit-app-region:no-drag}
+#aq-companion>div{position:relative}
+button.aq-companion-toggle{display:inline-grid;place-items:center;cursor:pointer;background:transparent;color:var(--interactive-normal,#d0d0da);border:0;flex:none;width:32px;height:32px;padding:0;border-radius:9px;margin:0 4px;position:relative;-webkit-app-region:no-drag}
+button.aq-companion-toggle:hover,button.aq-companion-toggle[aria-expanded=true]{background:#ffffff1a;color:white}
+button.aq-companion-toggle:focus-visible{outline:2px solid #9faaff}
+button.aq-companion-toggle.aq-floating{position:fixed;bottom:22px;right:20px;z-index:10009;background:#19191c;color:white;border:1px solid #ffffff36;box-shadow:0 5px 16px #0005;width:40px;height:40px;border-radius:50%}
+button.aq-companion-toggle svg{pointer-events:none}
+
+html[data-aq-theme="amethyst"] {
+.aq-hero,.aq-options{
+ background:radial-gradient(ellipse 52% 118% at 63% 113%,#7138daaa,transparent 83%),radial-gradient(ellipse 50% 130% at 10% -19%,#4643c4aa,transparent 80%),linear-gradient(118deg,#11113b 4%,#1e1149 56%,#130f32);
+ border-color:#9885ff60;box-shadow:inset 0 1px #ffffff12;
+}
+.aq-hero .aq-contours,.aq-options .aq-contours{opacity:.92;filter:drop-shadow(0 0 6px #956fff55)}
+.aq-brand{color:white;filter:drop-shadow(0 2px 17px #956bff33)}
+.aq-actions button{background:linear-gradient(110deg,#161454,#190d45);border:1.5px solid #e6deffa8;color:#fff;border-radius:999px;padding:0 20px;font-weight:600;min-height:48px}
+.aq-actions .aq-run,.aq-options footer .aq-update{background:linear-gradient(112deg,#5865f2,#8353ee);border-color:#b4adff;color:white;box-shadow:0 4px 22px #5236e94d}
+.aq-summary{background:#100d2bca;border:1px solid #bbabff4a;box-shadow:inset 0 1px #ffffff0f,0 12px 30px #12062940}
+.aq-summary>div{color:#d4ccfa}.aq-summary b,.aq-summary .aq-tracker{color:#fff}
+.aq-summary>div+div{border-color:#c5bfff26}
+.aq-tracker span:before{background:#c2a4ff;box-shadow:0 0 11px #a177ff}
+.aq-hero .aq-gear,.aq-hero .aq-update,.aq-options header button{background:#9984ff17;border-color:#bbaaff45;color:#e3ddff;border-radius:50%}
+.aq-options{background:radial-gradient(ellipse at 11% -19%,#5440ba 0%,transparent 42%),radial-gradient(ellipse at 92% 112%,#462495,transparent 44%),#151131}
+.aq-options .aq-star{color:#d7caff;filter:drop-shadow(0 0 10px #9f82ff)}
+.aq-options strong,.aq-fields,.aq-options header{color:#f9f8ff}
+.aq-options small,.aq-options footer{color:#bdb7db}
+.aq-fields{background:#110e29f0;border-color:#b5a3ff3b;scrollbar-color:#625497 transparent}
+.aq-display,.aq-display+label,.aq-options label+label{border-color:#b8acff22}
+.aq-options select,.aq-filter-count{background:#292251;border-color:#6654aa;color:#e0d9ff}
+.aq-options input[type=checkbox]{background:#423b61}
+.aq-options input[type=checkbox]:checked{background:linear-gradient(115deg,#5865f2,#9460ff)}
+.aq-options input[type=checkbox]:checked::before,.aq-options input[type=checkbox]::before{background:#fff}
+.aq-visibility{background:#231b43;border-color:#51417e}
+.aq-options footer .aq-update{border-radius:24px;padding:7px 16px}
+.aq-options footer{min-height:60px}
+.aq-display summary::after{border-color:#c7bbff}
+@container(max-width:590px){.aq-actions button{min-height:42px}}
+
+ button.aq-companion-toggle{color:#ad96ff}
+ button.aq-companion-toggle.aq-floating,button.aq-companion-toggle[aria-expanded=true]{background:#1b1245;box-shadow:inset 0 0 0 1px #ad96ff66}
+ a[data-aq-nav],a[data-aq-nav][data-aq-current]{background:linear-gradient(110deg,#1b1245,#7052edaa)!important}
+ .aq-inline .aq-btn-primary,.aq-inline .aq-btn-claim{background:#7052ed!important;color:white!important;border-color:#ad96ff!important}
+ .aq-inline .aq-btn-wait{background:linear-gradient(90deg,#7052ed var(--aq-progress,0%),#1b1245 var(--aq-progress,0%))!important}
+}
+html[data-aq-theme="scarlet"] {
+.aq-hero,.aq-options{
+ background:radial-gradient(ellipse 52% 118% at 63% 113%,#e42112aa,transparent 83%),radial-gradient(ellipse 50% 130% at 10% -19%,#be2112aa,transparent 80%),linear-gradient(118deg,#270909 4%,#430909 56%,#1b090b);
+ border-color:#ff856860;box-shadow:inset 0 1px #ffffff12;
+}
+.aq-hero .aq-contours,.aq-options .aq-contours{opacity:.92;filter:drop-shadow(0 0 6px #ff533555)}
+.aq-brand{color:white;filter:drop-shadow(0 2px 17px #ff502833)}
+.aq-actions button{background:linear-gradient(110deg,#490e0a,#2d0b0c);border:1.5px solid #ffbba9a8;color:#fff;border-radius:999px;padding:0 20px;font-weight:600;min-height:48px}
+.aq-actions .aq-run,.aq-options footer .aq-update{background:linear-gradient(112deg,#ec301c,#c81014);border-color:#ff8067;color:white;box-shadow:0 4px 22px #fc28124d}
+.aq-summary{background:#210708ca;border:1px solid #ff93804a;box-shadow:inset 0 1px #ffffff0f,0 12px 30px #21030440}
+.aq-summary>div{color:#ffd6ca}.aq-summary b,.aq-summary .aq-tracker{color:#fff}
+.aq-summary>div+div{border-color:#ffb6a426}
+.aq-tracker span:before{background:#ff5742;box-shadow:0 0 11px #ff2b0d}
+.aq-hero .aq-gear,.aq-hero .aq-update,.aq-options header button{background:#ff675517;border-color:#ffb39e45;color:#ffe4da;border-radius:50%}
+.aq-options{background:radial-gradient(ellipse at 11% -19%,#b72513 0%,transparent 42%),radial-gradient(ellipse at 92% 112%,#94150e,transparent 44%),#24090b}
+.aq-options .aq-star{color:#ffdfce;filter:drop-shadow(0 0 10px #ff5f31)}
+.aq-options strong,.aq-fields,.aq-options header{color:#fff9f6}
+.aq-options small,.aq-options footer{color:#d7bcb8}
+.aq-fields{background:#1e0e10f0;border-color:#ff99823b;scrollbar-color:#9d443e transparent}
+.aq-display,.aq-display+label,.aq-options label+label{border-color:#ffc0b222}
+.aq-options select,.aq-filter-count{background:#431c1a;border-color:#93483a;color:#ffe6df}
+.aq-options input[type=checkbox]{background:#593b3a}
+.aq-options input[type=checkbox]:checked{background:linear-gradient(115deg,#ec301c,#ff4c29)}
+.aq-options input[type=checkbox]:checked::before,.aq-options input[type=checkbox]::before{background:#fff}
+.aq-visibility{background:#311415;border-color:#70332d}
+.aq-options footer .aq-update{border-radius:24px;padding:7px 16px}
+.aq-options footer{min-height:60px}
+.aq-display summary::after{border-color:#ffc3ad}
+@container(max-width:590px){.aq-actions button{min-height:42px}}
+
+ button.aq-companion-toggle{color:#ff6951}
+ button.aq-companion-toggle.aq-floating,button.aq-companion-toggle[aria-expanded=true]{background:#400e0b;box-shadow:inset 0 0 0 1px #ff695166}
+ a[data-aq-nav],a[data-aq-nav][data-aq-current]{background:linear-gradient(110deg,#400e0b,#df2418aa)!important}
+ .aq-inline .aq-btn-primary,.aq-inline .aq-btn-claim{background:#df2418!important;color:white!important;border-color:#ff6951!important}
+ .aq-inline .aq-btn-wait{background:linear-gradient(90deg,#df2418 var(--aq-progress,0%),#400e0b var(--aq-progress,0%))!important}
+}
+
 .aq-inline button{cursor:pointer;border:0;border-radius:8px;font:inherit;font-weight:600;line-height:18px;background:var(--brand-500,#5865f2);color:white}
 .aq-inline button:hover{filter:brightness(1.12)}
 .aq-inline{display:flex;flex:1 1 auto;min-width:0;align-items:stretch;position:relative;z-index:1;font-size:14px}
@@ -696,6 +779,7 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
                 BdApi.UI.showToast(this.t("moduleError"), { type: "error" });
             }
 
+            this._applyTheme();
             this._watchPage();
 
             if (this.settings.autoComplete) this.startAutoComplete();
@@ -737,6 +821,8 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
             clearInterval(this._routeTimer);
             clearTimeout(this._scanTimer);
             this._closeSettings();
+            this._removeCompanion();
+            if(typeof document!=="undefined"&&document.documentElement?.dataset)delete document.documentElement.dataset.aqTheme;
             this._clearNavBrand();
             this._unmountPage();
 
@@ -757,6 +843,8 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
         loadSettings() {
             const saved = BdApi.Data.load(META.name, "settings");
             this.settings = { ...DEFAULT_SETTINGS, ...saved };
+            if (!["obsidian","amethyst","scarlet"].includes(this.settings.theme)) this.settings.theme="obsidian";
+            if(typeof this.settings.companion!=="boolean")this.settings.companion=true;
             if (!["todo","claim","discord"].includes(this.settings.questOrder)) this.settings.questOrder="todo";
             this.settings.maxConcurrent = core.capacity(parseInt(this.settings.maxConcurrent, 10));
         }
@@ -789,6 +877,10 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
                     note:fr?"Masque aussi les quêtes qui nécessitent une action manuelle.":"Also hide quests that require manual action."},
                 {id:"hideClaimed",name:fr?"Masquer les quêtes déjà récupérées":"Hide claimed quests",
                     note:fr?"Les récompenses à réclamer restent visibles.":"Unclaimed rewards stay visible."},
+                {id:"theme",name:fr?"Thème":"Theme",note:fr?"Bannière, compagnon et réglages.":"Banner, companion and settings.",
+                    options:[{value:"obsidian",label:fr?"Obsidienne":"Obsidian"},{value:"amethyst",label:fr?"Améthyste":"Amethyst"},{value:"scarlet",label:fr?"Écarlate":"Scarlet"}]},
+                {id:"companion",name:fr?"Compagnon AutoQuest":"AutoQuest companion",
+                    note:fr?"Afficher l’étoile dans la barre d’outils de Discord.":"Show the star in the Discord toolbar."},
                 {id:"notifications",name:"Notifications",
                     note:fr?"Affiche une notification quand une nouvelle quête est disponible.":this.t("settingsNotificationsNote")},
                 {id:"autoUpdate",name:fr?"Vérification automatique":"Automatic update checks",
@@ -799,11 +891,16 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
         _setPreference(id, value) {
             if (!Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS,id)) return;
             if (id==="maxConcurrent") value=core.capacity(Number(value));
+            else if (id==="theme") {
+                if(!["obsidian","amethyst","scarlet"].includes(value))return;
+            }
             else if (id==="questOrder") {
                 if (!["todo","claim","discord"].includes(value)) return;
             } else if (typeof value !== "boolean") return;
             if (this.settings[id]===value) return;
             this.settings[id]=value;
+            if(id==="theme")this._applyTheme();
+            if(id==="companion"&&this._running&&typeof document!=="undefined")this._syncCompanion();
             this.saveSettings();
             if (id==="autoUpdate") value ? this._scheduleUpdates(500) : this._clearUpdate();
             if (id==="autoUpdate") this._updateViews.forEach(refresh=>refresh());
@@ -1466,6 +1563,7 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
 
         _refresh() {
             this._refreshPage?.();
+            this._refreshCompanion?.();
         }
 
         _clearNavBrand() {
@@ -1506,6 +1604,98 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
         }
 
 
+        _applyTheme() {
+            if (typeof document!=="undefined" && this._running)
+                document.documentElement.dataset.aqTheme=this.settings.theme;
+        }
+
+        _syncCompanion() {
+            if (!this._running || !this.settings.companion) return this._removeCompanion();
+            if(this._companion&&!this._companion.isConnected)this._closeCompanion();
+            const bar=document.querySelector('header [class*="toolbar_"],[class*="title_"] [class*="toolbar_"],[class^="toolbar_"]:has([aria-label="Inbox"],[aria-label="Boîte de réception"])');
+            const parent=bar||document.body;
+            let btn=this._companionButton;
+            if (!btn) {
+                btn=this._companionButton=document.createElement("button");
+                btn.type="button";
+                btn.className="aq-companion-toggle";
+                btn.title=this.getLocale().startsWith("fr")?"Compagnon AutoQuest":"AutoQuest companion";
+                btn.setAttribute("aria-label",btn.title);
+                btn.setAttribute("aria-expanded","false");
+                btn.setAttribute("aria-haspopup","dialog");
+                btn.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M10 2Q11 11 20 12Q11 13 10 23Q9 13 0 12Q9 11 10 2M19 0Q19.5 4 24 5Q19.5 6 19 10Q18.5 6 14 5Q18.5 4 19 0"/></svg>';
+                btn.onclick=()=>this._companion?this._closeCompanion():this._openCompanion();
+            }
+            if (btn.parentNode!==parent) {
+                btn.classList.toggle("aq-floating",!bar);
+                if (bar) bar.prepend(btn); else parent.append(btn);
+                this._placeCompanion?.();
+            }
+        }
+
+        _openCompanion() {
+            const btn=this._companionButton;
+            if (!btn || this._companion) return;
+            const panel=this._companion=document.createElement("div");
+            panel.id="aq-companion";
+            panel.tabIndex=-1;
+            panel.setAttribute("role","dialog");
+            panel.setAttribute("aria-label",btn.title);
+            document.body.append(panel);
+            btn.setAttribute("aria-expanded","true");
+            btn.setAttribute("aria-controls",panel.id);
+            this._placeCompanion=()=>{
+                const r=btn.getBoundingClientRect();
+                const x=Math.max(8,Math.min(window.innerWidth-panel.offsetWidth-8,r.right-panel.offsetWidth));
+                const y=btn.classList.contains("aq-floating")?r.top-panel.offsetHeight-10:r.bottom+10;
+                panel.style.left=x+"px";
+                panel.style.top=Math.max(8,Math.min(window.innerHeight-panel.offsetHeight-8,y))+"px";
+            };
+            this._outsideCompanion=e=>{
+                if(this._settingsDialog||panel.contains(e.target)||btn.contains(e.target))return;
+                this._closeCompanion();
+            };
+            this._escapeCompanion=e=>{
+                if(e.key==="Escape"&&!this._settingsDialog){
+                    e.preventDefault();e.stopPropagation();this._closeCompanion();btn.focus();
+                }
+            };
+            window.addEventListener("resize",this._placeCompanion);
+            document.addEventListener("pointerdown",this._outsideCompanion,true);
+            document.addEventListener("keydown",this._escapeCompanion,true);
+            if(typeof ResizeObserver!=="undefined"){
+                this._companionSize=new ResizeObserver(this._placeCompanion);
+                this._companionSize.observe(panel);
+                this._companionSize.observe(btn);
+            }
+            this.renderPage(panel,true);
+            this._placeCompanion();
+            panel.focus({preventScroll:true});
+        }
+
+        _closeCompanion() {
+            if(!this._companion)return;
+            this._companionSize?.disconnect();
+            this._companionSize=null;
+            window.removeEventListener("resize",this._placeCompanion);
+            document.removeEventListener("pointerdown",this._outsideCompanion,true);
+            document.removeEventListener("keydown",this._escapeCompanion,true);
+            this._placeCompanion=this._outsideCompanion=this._escapeCompanion=null;
+            this._companionRoot?.unmount();
+            this._companionRoot=null;
+            this._companion.remove();
+            this._companion=null;
+            this._companionButton?.setAttribute("aria-expanded","false");
+            this._companionButton?.removeAttribute("aria-controls");
+        }
+
+        _removeCompanion() {
+            this._closeCompanion();
+            this._companionButton?.remove();
+            this._companionButton=null;
+        }
+
+
         _watchPage() {
             const scan = () => {
                 if (!this._running || this._scanTimer) return;
@@ -1523,6 +1713,7 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
             this.observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["data-quest-id","id","href"]});
             this._routeTimer = setInterval(() => {
                 if (this._navBrand && !this._navBrand.link.isConnected) this._clearNavBrand();
+                if(this.settings.companion && (!this._companionButton?.isConnected || this._companionButton.parentNode===document.body))this._syncCompanion();
                 if (this._path !== location.pathname || this._page && !this._page.isConnected) scan();
             },750);
             scan();
@@ -1585,6 +1776,7 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
         }
 
         _scanPage() {
+            this._syncCompanion();
             this._syncNavBrand();
             this._path = location.pathname;
             if (!/\/(?:quest-home|quests)(?:\/|$)/i.test(this._path) && !/^(Quêtes|Quests)\b/i.test(document.title)) return this._unmountPage();
@@ -1963,7 +2155,7 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
             const root=this._page.closest("main,[role=main]")??document;
             const previous=this._manualChecks;
             this._scanManualTasks(root);
-            if(previous.size!==this._manualChecks.size || [...previous].some(id=>!this._manualChecks.has(id)))this._refreshPage?.();
+            if(previous.size!==this._manualChecks.size || [...previous].some(id=>!this._manualChecks.has(id)))this._refresh();
             const quests = this.getAllDisplayQuests(true);
             const byId = new Map(quests.map(q => [String(q.id),q]));
             const names = new Map(), chosen = new Map();
@@ -2114,7 +2306,9 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
             return rc?.platforms?.length ? rc.platforms : [0];
         }
 
-        renderPage(container) {
+        renderPage(container,compact=false) {
+            const rootKey=compact?"_companionRoot":"_pageRoot";
+            const refreshKey=compact?"_refreshCompanion":"_refreshPage";
             const React = BdApi.React;
             const self = this;
 
@@ -2125,24 +2319,25 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
 
                 const [, bump]                  = React.useReducer(x => x + 1, 0);
 
-                self._forceUpdate = bump;
+                if(!compact)self._forceUpdate = bump;
 
                 React.useEffect(() => {
                     const refresh = () => {
                         setAllQuests(self._displayOrder());
-                        self._syncCards?.();
+                        if(!compact)self._syncCards?.();
                     };
                     refresh();
 
                     self._updateViews.add(bump);
-                    self._refreshPage = refresh;
+                    self[refreshKey] = refresh;
                     const iv = setInterval(refresh, 5000);
                     self.modules.QuestsStore?.addChangeListener?.(refresh);
                     return () => {
                         clearInterval(iv);
                         self.modules.QuestsStore?.removeChangeListener?.(refresh);
                         self._updateViews.delete(bump);
-                        self._refreshPage = self._forceUpdate = null;
+                        self[refreshKey]=null;
+                        if(!compact)self._forceUpdate=null;
                     };
                 }, []);
 
@@ -2193,11 +2388,11 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
 
             try {
                 if (BdApi.ReactDOM.createRoot) {
-                    this._pageRoot = BdApi.ReactDOM.createRoot(container);
-                    this._pageRoot.render(React.createElement(QuestBar));
+                    this[rootKey] = BdApi.ReactDOM.createRoot(container);
+                    this[rootKey].render(React.createElement(QuestBar));
                 } else {
                     BdApi.ReactDOM.render(React.createElement(QuestBar), container);
-                    this._pageRoot = { unmount: () => BdApi.ReactDOM.unmountComponentAtNode(container) };
+                    this[rootKey] = { unmount: () => BdApi.ReactDOM.unmountComponentAtNode(container) };
                 }
             } catch (err) {
                 console.error("[AutoQuest] QuestBar render error:", err);
