@@ -1,4 +1,4 @@
-Sparkle 1.2.1  /  AutoQuest 1.24.1
+Sparkle 1.2.2  /  AutoQuest 1.24.1
 
 Ferme ton client Discord ou Vesktop depuis la zone de notification.
 Ouvre Sparkle.exe, clique sur Installer et sélectionne le client détecté.
