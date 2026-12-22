@@ -1,0 +1,10 @@
+/target/
+/node_modules/
+/AutoQuest.plugin.js
+/SHA256SUMS
+*.log
+*.bak
+*.zip
+.env*
+*.settings.json
+.DS_Store

@@ -1,0 +1,20 @@
+const P=require("../AutoQuest.plugin.js"),assert=require("node:assert/strict");
+let saved=0,now=100000,posts=0,toasts=[];
+Date.now=()=>now;
+global.BdApi={UI:{showToast:m=>toasts.push(m)},Data:{save:(n,k,t)=>saved=t}};
+const p=new P();p._running=true;p.getLocale=()=>"fr";p._getToken=()=>null;
+const q=id=>({id,config:{taskConfig:{tasks:{ACHIEVEMENT_IN_ACTIVITY:{target:1}}}},userStatus:{}});
+let a=q("a"),b=q("b"),c=q("c");c.userStatus.enrolledAt=1;
+p.modules.QuestsStore={quests:new Map([a,b,c].map(x=>[x.id,x]))};
+p.modules.DiscordAPI={post:async()=>{posts++;throw {status:429,body:{retry_after:90.5,message:"Ton nombre d'actions est limité."},headers:{"retry-after":"95"}}}};
+const tick=()=>new Promise(r=>setImmediate(r));
+(async()=>{
+p._enqueue(p.getCompletableQuests(),null,true);await tick();
+assert.equal(posts,1);assert.equal(saved,196000);assert(p._tracking.has("c"));assert.equal(toasts.length,1);
+now+=60000;p._enqueue(p.getCompletableQuests(),null,true);p._enqueue([a]);await tick();assert.equal(posts,1);
+now=saved+1;p._pump();await tick();assert.equal(posts,2);
+now=saved+1;p._apiPost=async()=>{throw {status:429}};await p.enrollInQuest("a");assert.equal(saved-now,241000);
+p._running=false;p.stopAutoComplete();
+const other=new P();other._apiPost=async()=>{throw {body:{message:"Ton nombre d'actions est limité."}}};await other.enrollInQuest("a");assert.equal(saved-now,61000);
+console.log("PASS 429, auto + click, queued enrollment, unrelated quest, headers, fallback");
+})().catch(err=>{console.error(err);process.exitCode=1}).finally(()=>p.stopAutoComplete());

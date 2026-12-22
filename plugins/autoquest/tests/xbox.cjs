@@ -1,0 +1,34 @@
+const Plugin=require("../AutoQuest.plugin.js"),assert=require("node:assert/strict");
+const tick=()=>new Promise(r=>setImmediate(r)),h=(type,props,...children)=>({type,props,children});
+global.BdApi={UI:{showToast(){}}};
+async function test(task,platform){
+    const p=new Plugin(),calls=[],listeners=new Set();
+    const q={id:"1",config:{task_config_v2:{tasks:{[task]:{target:900}}}},userStatus:{enrolledAt:1}};
+    const mixed={id:"2",config:{...q.config,taskConfig:{tasks:{PLAY_ON_DESKTOP:{target:900}}}},userStatus:{enrolledAt:1}};
+    p.modules.QuestsStore={quests:new Map([["1",q],["2",mixed]]),addChangeListener:f=>listeners.add(f),removeChangeListener:f=>listeners.delete(f)};
+    p._running=true;p.getLocale=()=>"fr";p.settings.hideUnsupported=true;
+    p._consoleRequest=async(id,action)=>{calls.push(action);return {started:true,quest_user_status:{progress:{[task]:{value:90}}}}};
+    assert.equal(p._preferredTask(q),task);
+    assert.equal(p._preferredTask(mixed),"PLAY_ON_DESKTOP");
+    assert.deepEqual(p.getCompletableQuests().map(t=>t.id),["2"]);
+    p.settings.hideUnsupported=false;
+    assert.equal(p.getCompletableQuests().length,2);
+    const card=()=>JSON.stringify(p._cardAction(h,p.getAllDisplayQuests(true).find(x=>x.id==="1")));
+    assert(card().includes("Démarrer sur "+platform));
+    p._enqueue([q,q],null,true);await tick();
+    assert.deepEqual(calls,["start"]);assert.equal(p._tracking.get(q.id),task);assert(card().includes("10 %"));assert(card().includes("Arrêter"));
+    await p._stopConsole(q.id);assert.equal(listeners.size,0);
+    p._enqueue([q],null,true);await tick();assert.deepEqual(calls,["start","stop"]);
+    p._enqueue([q]);await tick();assert.equal(listeners.size,1);
+    p.settings.hideXbox=true;
+    assert.equal(p.getAllDisplayQuests().length,platform==="Xbox"?1:2);
+    q.userStatus.completedAt=1;listeners.forEach(f=>f());
+    assert.equal(listeners.size,0);assert.equal(p._tracking.size,0);assert.equal(p.getAllDisplayQuests().length,2);
+    assert(card().includes("Réclamer"));
+    p.settings.hideXbox=false;p.settings.hideClaimed=true;q.userStatus.claimed_at=2;
+    assert.deepEqual(p.getAllDisplayQuests().map(q=>q.id),["2"]);
+    assert.equal(p.getAllDisplayQuests(true).length,2);
+    p._clearConsoleWatch();
+}
+(async()=>{await test("PLAY_ON_XBOX","Xbox");await test("PLAY_ON_PLAYSTATION","PlayStation");
+console.log("PASS Xbox and PlayStation tracking, stop, restart, progress, mixed PC and filters")})().catch(err=>{console.error(err);process.exitCode=1});

@@ -2,18 +2,43 @@
 
 <img src="docs/banner.png" width="100%" alt="Sparkle">
 
-**Installe AutoQuest sur Discord ou Vesktop depuis une seule fenêtre.**
+**Une suite de plugins pour Discord, à commencer par AutoQuest.**
 
 [![Télécharger Sparkle pour Windows](https://img.shields.io/badge/Télécharger_Sparkle-Windows_x64-ade6c2?style=for-the-badge&labelColor=202020)](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle.-.Installer.exe)
 [![Release](https://img.shields.io/github/v/release/lowserzeditexe-lab/Sparkle?style=for-the-badge&color=dddddd&labelColor=202020)](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest)
 
-[Installation](#installation)　·　[Compatibilité](#compatibilité)　·　[Versions](https://github.com/lowserzeditexe-lab/Sparkle/releases)　·　[Signaler un problème](https://github.com/lowserzeditexe-lab/Sparkle/issues/new)
-
-<img src="docs/home.png" width="48%" alt="Accueil de Sparkle avec les clients détectés"> <img src="docs/setup.png" width="48%" alt="Sélection du client et mise à jour du plugin seul">
+[La suite](#la-suite-sparkle)　·　[AutoQuest](#autoquest)　·　[Installation](#installation)　·　[Compatibilité](#compatibilité)　·　[Développement](#développement)
 
 </div>
 
-Sparkle détecte les clients installés et reconnaît Vencord ou BDVencord. **AutoQuest 1.24.1 est inclus** dans Sparkle 1.2.2. Si tu utilises déjà BDVencord, tu peux mettre à jour le plugin en conservant ton moteur.
+## La suite Sparkle
+
+Sparkle réunit des plugins qui ajoutent des fonctions directement aux écrans de Discord. Le premier, **AutoQuest**, transforme la page Quêtes en tableau de suivi. Tu y retrouves les objectifs en cours, les quêtes en attente et les récompenses disponibles.
+
+**Aujourd’hui**, [Sparkle Installer 1.2.2](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) détecte ton client Windows et installe AutoQuest 1.24.1 avec BDVencord. Si BDVencord est déjà présent, le mode **Plugin seul** conserve ton installation. Tu peux aussi installer AutoQuest manuellement.
+
+<p align="center">
+  <img src="docs/home.png" width="48%" alt="Clients détectés par Sparkle Installer">
+  <img src="docs/setup.png" width="48%" alt="Sélection du client et du mode Plugin seul">
+</p>
+
+### Le futur client Sparkle
+
+L’objectif est de proposer un **client de bureau pour Discord** qui embarquera AutoQuest et les prochains plugins de la suite. Ils seront disponibles dès l’ouverture du client, sans avoir à copier chaque fichier séparément. Ce client est encore à l’état de projet. Le téléchargement actuel est l’installeur pour les clients existants.
+
+## AutoQuest
+
+![Bannière AutoQuest avec les commandes de lancement et de réclamation et le suivi des quêtes](docs/autoquest.png)
+
+Dans **Quêtes**, clique sur **Tout lancer** pour démarrer les quêtes compatibles. La bannière indique combien sont en cours, combien attendent une place et combien de récompenses tu peux réclamer. Le bouton **Réclamer les récompenses** regroupe les demandes disponibles.
+
+- **Rythme** · Lance les quêtes à la demande ou active le lancement automatique. Choisis de 1 à 10 quêtes simultanées, avec au maximum un jeu PC et une diffusion à la fois.
+- **Affichage** · Place en tête les objectifs à terminer ou les récompenses à récupérer. Tu peux masquer les publicités, les quêtes incompatibles et celles déjà réclamées.
+- **Suivi manuel** · Sur Xbox et PlayStation, joue sur la console liée à ton compte. Pour un succès dans une activité, réalise l’objectif demandé. AutoQuest affiche la progression confirmée par Discord.
+
+La roue dentée de la bannière et **BD Plugins** ouvrent les mêmes réglages.
+
+[Guide et réglages](plugins/autoquest/README.md) · [Historique du plugin](plugins/autoquest/CHANGELOG.md) · [Télécharger AutoQuest seul](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/AutoQuest.plugin.js)
 
 ## Installation
 
@@ -60,10 +85,19 @@ Pour désactiver uniquement AutoQuest, ouvre **BD Plugins**. Pour restaurer le c
 > [!WARNING]
 > Projet indépendant de Discord. La modification du client et l’automatisation des quêtes peuvent entraîner des restrictions de compte. Les CAPTCHA restent manuels.
 
-## Sources
+## Développement
 
-La version publiée se trouve dans [windows/app](windows/app). Le [plugin intégré](windows/payload/AutoQuest.plugin.js) embarque son moteur Rust/WebAssembly. Les anciens dossiers `desktop`, `frontend` et `backend` correspondent à la version précédente. Utilise les fichiers joints aux **Releases** pour installer Sparkle.
+| Composant | Contenu |
+| --- | --- |
+| [Sparkle Installer](windows/app) | Interface Electron, détection des clients et installation sous Windows |
+| [Plugins de la suite](plugins) | Catalogue et organisation des plugins |
+| [AutoQuest](plugins/autoquest) | Intégration JavaScript, moteur Rust compilé en WebAssembly, interface et tests |
+| [Plugin embarqué](windows/payload/AutoQuest.plugin.js) | Fichier distribué avec l’installeur |
 
-Pour prévisualiser l’interface avec Node.js et npm depuis la racine du dépôt, lance `npx electron@31.7.7 windows/app`. Les actions d’installation modifient le client sélectionné.
+Pour compiler et tester AutoQuest, suis le [guide de compilation](plugins/autoquest/docs/BUILD.md). Les versions du plugin et de l’installeur évoluent indépendamment.
+
+Pour ouvrir Sparkle Installer depuis les sources, lance `npx electron@31.7.7 windows/app` à la racine du dépôt. Les actions d’installation modifient le client sélectionné. Les dossiers `desktop`, `frontend` et `backend` appartiennent à l’ancienne version.
+
+[Signaler un problème](https://github.com/lowserzeditexe-lab/Sparkle/issues/new) · [Toutes les versions](https://github.com/lowserzeditexe-lab/Sparkle/releases)
 
 Merci aux projets [Vencord](https://github.com/Vendicated/Vencord) et [BDVencord](https://github.com/TheLazySquid/BDVencord), à 999none pour AutoQuest et à aamiaa pour le script d’origine. Police [Instrument Sans](windows/app/ui/LICENSE).

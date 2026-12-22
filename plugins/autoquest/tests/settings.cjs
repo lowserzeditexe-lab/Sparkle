@@ -1,0 +1,25 @@
+const assert=require("node:assert/strict"),Plugin=require("../AutoQuest.plugin.js");
+const React=require("react");
+let saved={maxConcurrent:4,questOrder:"claim"},writes=0,starts=0,stops=0,pumps=0;
+global.BdApi={React:{...React,useReducer:()=>[0,()=>{}]},Data:{load:()=>saved,save:(_,key,v)=>{assert.equal(key,"settings");saved={...v};writes++}}};
+const p=new Plugin();p.getLocale=()=>"fr";p.startAutoComplete=()=>starts++;p.stopAutoComplete=()=>stops++;p._pump=()=>pumps++;
+const render=()=>p.getSettingsPanel().type().props.children[2].props.children;
+const rows=render(),field=id=>rows.find(r=>r.key===id).props.children[1];
+assert.equal(rows.length,9);
+for(const [id,value,count] of [["maxConcurrent",4,10],["questOrder","claim",3]]){
+    assert.equal(field(id).type,"select");
+    assert.equal(field(id).props.value,value);
+    assert.equal(field(id).props.children.length,count);
+    assert.ok(field(id).props["aria-label"]);
+}
+const choose=(id,value)=>field(id).props.onChange({currentTarget:{value,checked:value}});
+p._running=true;
+choose("maxConcurrent","7");assert.equal(saved.maxConcurrent,7);assert.equal(pumps,1);
+choose("questOrder","discord");assert.equal(saved.questOrder,"discord");
+choose("autoComplete",true);choose("autoComplete",true);
+assert.equal(starts,1);assert.equal(writes,3);choose("autoComplete",false);assert.equal(stops,1);
+assert.equal(field("hideAds").props.checked,true);choose("hideAds",false);choose("hideXbox",true);choose("hideClaimed",true);choose("hideUnsupported",true);choose("notifications",false);choose("autoUpdate",false);
+assert.deepEqual(saved,{maxConcurrent:7,questOrder:"discord",hideXbox:true,hideClaimed:true,hideUnsupported:true,hideAds:false,notifications:false,autoComplete:false,autoUpdate:false});
+choose("questOrder","invalid");assert.equal(saved.questOrder,"discord");
+assert.equal(render()[1].props.children[1].props.value,7);
+console.log("PASS nine settings, persistence, dropdowns, switches, scheduler");

@@ -1,0 +1,46 @@
+const {JSDOM}=require("jsdom"),assert=require("node:assert/strict");
+const {window}=new JSDOM('<div class="toolbar_x"><button aria-label="Inbox"></button></div><main><section><div class="hero"><h1>Nouveauté : les Discord Orbs</h1><button>Explorer la boutique d’Orbs</button></div><header><h2>Quêtes disponibles</h2><button>Filtre</button></header><article><h3>QUÊTE : Test</h3><button>Jouer</button><button>Accepter la quête</button></article><article data-quest-id="2"><button>Commencer la quête</button></article></section></main>',{url:"https://discord.com/quests"});
+Object.assign(global,{window,document:window.document,location:window.location,MutationObserver:window.MutationObserver});
+global.BdApi={Data:{save(){}},React:require("react"),ReactDOM:require("react-dom/client"),Webpack:{getStore:()=>({locale:"fr"})},DOM:{removeStyle(){}},Patcher:{unpatchAll(){}},UI:{showToast(){}}};
+const P=require("../AutoQuest.plugin.js"),p=new P(),wait=()=>new Promise(r=>setTimeout(r,370));
+const q=id=>({id,config:{messages:{questName:id==="1"?"Test":"Other"},taskConfig:{tasks:{WATCH_VIDEO:{target:10}}}},userStatus:{enrolledAt:1}});
+const qs=new Map([["1",q("1")],["2",q("2")]]);
+p.modules.QuestsStore={quests:qs};p._running=true;p._fetchOrbsFromAPI=async()=>40;
+
+const unsupported=qs.get("2"),card=document.querySelector('[data-quest-id="2"]');
+unsupported.config.taskConfig.tasks={UNKNOWN_TASK:{target:10}};
+const icon=".aq-unsupported-icon";
+const check=n=>assert.equal(card.querySelectorAll(icon).length,n);
+(async()=>{
+p._watchPage();await wait();check(1);
+assert(card.querySelector(icon).title.includes("Non prise en charge"));
+assert.equal(document.querySelectorAll("main "+icon).length,1);
+assert(!card.querySelector("[data-aq-replaced]"));
+p._scanPage();p._scanPage();check(1);
+p.settings.hideUnsupported=true;p.saveSettings();await wait();check(0);
+p.settings.hideUnsupported=false;p.saveSettings();await wait();check(1);
+unsupported.config.taskConfig.tasks.PLAY_ON_DESKTOP={target:10};p._refresh();await wait();check(0);
+card.removeAttribute("data-quest-id");card.id="quest-tile-2";unsupported.config.taskConfig.tasks={UNKNOWN_TASK:{target:1}};p._refresh();await wait();check(1);
+unsupported.userStatus.completedAt=1;p._refresh();await wait();check(0);
+p.settings.hideClaimed=true;p.settings.hideUnsupported=true;p._refresh();await wait();assert(!card.hasAttribute("data-aq-hidden-quest"));
+unsupported.userStatus.claimedAt=2;p._refresh();await wait();assert(card.hasAttribute("data-aq-hidden-quest"));
+p.settings.hideClaimed=false;p._refresh();await wait();assert(!card.hasAttribute("data-aq-hidden-quest"));
+delete unsupported.userStatus.claimedAt;p.settings.hideUnsupported=false;delete unsupported.userStatus.completedAt;p._refresh();await wait();check(1);
+const replace=async tasks=>{unsupported.config.taskConfig.tasks=tasks;p._refresh();await wait()};
+p.settings.hideUnsupported=true;
+const hidden=()=>card.hasAttribute("data-aq-hidden-quest");
+await replace({ACHIEVEMENT_IN_ACTIVITY:{target:1}});assert(hidden());
+await replace({ACHIEVEMENT_IN_ACTIVITY:{target:1},WATCH_VIDEO:{target:90}});assert(!hidden());
+const native=card.querySelector("button:not(.aq-inline button)");
+native.textContent="Vérifie les jeux lancés";
+await replace({PLAY_ON_DESKTOP:{target:900}});
+assert(hidden());assert(!p.getAllDisplayQuests().some(q=>q.id==="2"));
+p.settings.hideUnsupported=false;p._refresh();await wait();assert(!hidden());check(1);
+p.settings.hideUnsupported=true;unsupported.userStatus.completedAt=1;p._refresh();await wait();assert(!hidden());check(0);
+delete unsupported.userStatus.completedAt;
+await replace({PLAY_ON_DESKTOP:{target:900},WATCH_VIDEO:{target:60}});assert(!hidden());
+native.textContent="Jouer";await replace({PLAY_ON_DESKTOP:{target:900}});assert(!hidden());check(0);
+
+p._unmountPage();check(0);assert(!card.hasAttribute("data-aq-icon-anchor"));
+console.log("PASS icons: page, hidden, mixed, unknown, claimable, cleanup");
+})().catch(err=>{console.error(err);process.exitCode=1}).finally(()=>p.stop());
