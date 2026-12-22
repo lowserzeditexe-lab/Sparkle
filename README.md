@@ -15,7 +15,7 @@
 
 Sparkle réunit des plugins qui ajoutent des fonctions directement aux écrans de Discord. Le premier, **AutoQuest**, transforme la page Quêtes en tableau de suivi. Tu y retrouves les objectifs en cours, les quêtes en attente et les récompenses disponibles.
 
-**Aujourd’hui**, [Sparkle Installer 1.2.2](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) détecte ton client Windows et installe AutoQuest 1.24.1 avec BDVencord. Si BDVencord est déjà présent, le mode **Plugin seul** conserve ton installation. Tu peux aussi installer AutoQuest manuellement.
+**Aujourd’hui**, [Sparkle Installer 1.2.3](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) détecte ton client Windows et installe AutoQuest 1.24.1 avec BDVencord ou BetterDiscord. Si le moteur sélectionné est déjà présent, laisse AutoQuest coché pour mettre à jour le plugin seul. Tu peux aussi installer AutoQuest manuellement.
 
 <p align="center">
   <img src="docs/home.png" width="48%" alt="Clients détectés par Sparkle Installer">
@@ -36,7 +36,7 @@ Dans **Quêtes**, clique sur **Tout lancer** pour démarrer les quêtes compatib
 - **Affichage** · Place en tête les objectifs à terminer ou les récompenses à récupérer. Tu peux masquer les publicités, les quêtes incompatibles et celles déjà réclamées.
 - **Suivi manuel** · Sur Xbox et PlayStation, joue sur la console liée à ton compte. Pour un succès dans une activité, réalise l’objectif demandé. AutoQuest affiche la progression confirmée par Discord.
 
-La roue dentée de la bannière et **BD Plugins** ouvrent les mêmes réglages.
+La roue dentée de la bannière ouvre les réglages d’AutoQuest.
 
 [Guide et réglages](plugins/autoquest/README.md) · [Historique du plugin](plugins/autoquest/CHANGELOG.md) · [Télécharger AutoQuest seul](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/AutoQuest.plugin.js)
 
@@ -44,23 +44,23 @@ La roue dentée de la bannière et **BD Plugins** ouvrent les mêmes réglages.
 
 1. Télécharge [Sparkle - Installer.exe](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle.-.Installer.exe) et quitte complètement ton client depuis la zone de notification Windows.
 2. Ouvre Sparkle, clique sur **Installer** et vérifie le chemin du client. Pour une installation portable, utilise **Localiser un client…** et sélectionne son fichier `.exe`.
-3. Choisis **BDVencord** et coche **AutoQuest**. Si BDVencord est déjà détecté, laisse **Plugin seul** sélectionné.
-4. Confirme, puis relance le client et ouvre **Quêtes**. Les réglages sont aussi disponibles dans **BD Plugins**.
+3. Choisis **BDVencord** ou **BetterDiscord** et coche **AutoQuest**. Pour une première installation de BetterDiscord, sélectionne le même client dans [l’assistant officiel](https://github.com/BetterDiscord/Installer), puis ferme l’assistant. Sparkle vérifie la présence de BetterDiscord avant de copier le plugin.
+4. Relance le client. Vérifie que le plugin est actif dans **BD Plugins** ou **BetterDiscord → Plugins**, puis ouvre **Quêtes**.
 
 > [!NOTE]
 > Le plugin est embarqué. L’installation d’un moteur nécessite une connexion à GitHub. Sparkle vérifie la taille et l’empreinte SHA-256 des fichiers téléchargés.
 
-**Installation manuelle** · Si tu utilises déjà BDVencord, tu peux aussi télécharger [AutoQuest.plugin.js](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/AutoQuest.plugin.js) seul et le placer dans le dossier ouvert depuis **BD Plugins → Open Plugin Folder**.
+**Installation manuelle** · Si tu utilises déjà BDVencord ou BetterDiscord, tu peux aussi télécharger [AutoQuest.plugin.js](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/AutoQuest.plugin.js) seul et le placer dans le dossier des plugins de ton moteur.
 
 ## Compatibilité
 
 | Client Windows | Détection | AutoQuest |
 | :--- | :---: | :--- |
-| Discord, PTB, Canary et Development | Oui | Avec BDVencord |
+| Discord, PTB, Canary et Development | Oui | BDVencord ou BetterDiscord si l’édition est reconnue par l’assistant officiel |
 | Vesktop installé ou portable | Oui | Avec BDVencord |
 | Yapfast | Oui | Incompatible |
 
-Vencord standard peut être installé seul. Pour charger le fichier `.plugin.js`, choisis BDVencord. Les éditions de Discord partagent habituellement le même dossier de plugins.
+AutoQuest utilise BdApi. Aucune version native pour Vencord standard n’est disponible. Sur Discord, retire le moteur actuel avant de passer à BetterDiscord ou de le remplacer par BDVencord. Les éditions de Discord partagent habituellement le dossier des plugins du même moteur.
 
 ## Questions fréquentes
 
@@ -78,7 +78,7 @@ Get-FileHash .\Sparkle.-.Installer.exe -Algorithm SHA256
 <details>
 <summary><b>Comment revenir à ma configuration précédente ?</b></summary>
 
-Pour désactiver uniquement AutoQuest, ouvre **BD Plugins**. Pour restaurer le client, quitte-le, ouvre Sparkle et choisis **Désinstaller**. Les fichiers de plugins et les préférences sont conservés.
+Désactive AutoQuest dans les réglages de ton moteur. Pour retirer BetterDiscord, utilise son assistant officiel. Pour restaurer un client configuré avec BDVencord, quitte-le et choisis **Désinstaller** dans Sparkle. Les plugins et les préférences sont conservés.
 
 </details>
 

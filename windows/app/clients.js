@@ -30,7 +30,40 @@ async function scanWindows(){
   systemPaths=stdout.split(/\r?\n/).map(x=>x.trim()).filter(x=>/^[a-z]:\\/i.test(x));
  }catch{ /* Standard folders and manual selection remain available. */ }
 }
+function betterLayout(folder){
+ return !file(join(folder,"app.asar")) && file(join(folder,"betterdiscord.app.asar")) &&
+        file(join(folder,"app","index.js"));
+}
+function discordLayout(folder){
+ return file(join(folder,"app.asar")) || betterLayout(folder);
+}
+function copyPlugin(profile,payload,write){
+ const dest=join(profile,"plugins",plugin);
+ if(file(dest)&&!file(dest+".before-sparkle"))write(dest+".before-sparkle",io.readFileSync(dest));
+ write(dest,io.readFileSync(join(payload,plugin)));
+}
+async function betterDiscord(c,opts,payload,progress,check){
+ if(c.kind!=="discord")throw Error("BetterDiscord nécessite le client Discord.");
+ if(c.engine!=="BetterDiscord"){
+  if(c.engine||c.patched||io.statSync(join(c.folder,"app.asar")).size<16384)
+   throw Error("Restaure le client avant d’installer BetterDiscord.");
+  progress(15,"Téléchargement de l’installeur officiel BetterDiscord");
+  await packages.installBetterDiscord(()=>{
+   check(c);
+   progress(45,"Sélectionne "+c.flavor+" dans BetterDiscord et ferme l’assistant à la fin.");
+  });
+ }
+ const current=selected(c.id);
+ if(current.engine!=="BetterDiscord"||!file(join(current.profile,"data","betterdiscord.asar")))
+  throw Error("BetterDiscord non détecté sur "+c.flavor+". Vérifie le client choisi dans l’assistant puis actualise Sparkle.");
+ if(!opts.installPlugin)return {message:"BetterDiscord détecté sur "+c.flavor+"."};
+ progress(90,"Installation du plugin AutoQuest");
+ transaction(write=>copyPlugin(current.profile,payload,write));
+ return {message:"AutoQuest copié. Active-le dans Paramètres utilisateur → BetterDiscord → Plugins. Recharge Discord si nécessaire."};
+}
+
 function engineOf(c){
+ if(c.kind==="discord"&&betterLayout(c.folder))return "BetterDiscord";
  if(c.kind==="yapfast")return null;
  try{
   let dir;
@@ -61,7 +94,7 @@ function inspect(exe){
  const c={flavor,id,exe,installed:true,patched:false,kind:editions.includes(flavor)?"discord":flavor.toLowerCase()};
  if(c.kind==="discord"){
   c.folder=join(base,"resources");
-  if(!file(join(c.folder,"app.asar")))return;
+  if(!discordLayout(c.folder))return;
   c.version=path.basename(base).match(/^app-([\d.]+)$/)?.[1];
   c.patched=file(join(c.folder,"_app.asar"));
   c.profile=process.env.VENCORD_USER_DATA_DIR||join(data(),"Vencord");
@@ -72,6 +105,7 @@ function inspect(exe){
   c.patched=file(join(c.profile,"sparkle-backup.json"));
  }
  c.engine=engineOf(c);
+ if(c.engine==="BetterDiscord"){c.profile=join(data(),"BetterDiscord");c.patched=false}
  if(c.profile){
   const folder=join(c.profile,"plugins");
   if(file(join(folder,plugin)))c.pluginVersion=readPluginMeta(folder).version;
@@ -90,7 +124,7 @@ function candidates(input){
  }
  const dirs=io.readdirSync(base,{withFileTypes:true}).filter(d=>d.isDirectory()&&/^app-\d+(\.\d+)+$/.test(d.name)).map(d=>d.name).sort((a,b)=>b.localeCompare(a,"en",{numeric:true}));
  for(const n of editions){
-  const v=dirs.find(d=>file(join(base,d,n+".exe"))&&file(join(base,d,"resources","app.asar")));
+  const v=dirs.find(d=>file(join(base,d,n+".exe"))&&discordLayout(join(base,d,"resources")));
   if(v)list.push(join(base,v,n+".exe"));
  }
  return list;
@@ -151,9 +185,8 @@ function addPlugin(profile,payload,write){
  const settings=join(profile,"settings","settings.json"),config=json(settings);
  if(config.bdplugins!=null&&(typeof config.bdplugins!=="object"||Array.isArray(config.bdplugins)))throw Error("Section bdplugins invalide.");
  config.bdplugins={...config.bdplugins,AutoQuest:true,[plugin]:true};
- const dest=join(profile,"plugins",plugin);
- if(file(dest)&&!file(dest+".before-sparkle"))write(dest+".before-sparkle",io.readFileSync(dest));
- write(dest,io.readFileSync(join(payload,plugin)));write(settings,encode(config));
+ copyPlugin(profile,payload,write);
+ write(settings,encode(config));
 }
 function vesktop(client,folder,write){
  const statePath=join(client.profile,"state.json"),marker=join(client.profile,"sparkle-backup.json");
@@ -189,16 +222,16 @@ function discord(client,folder,write){
 }
 async function change(opts,payload,onProgress,remove=false,check=closed){
  const c=selected(opts?.id),engine=opts?.engine;
- if(!c.installed||c.kind==="yapfast")throw Error("Ce client ne charge pas Vencord.");
- if(!remove && engine==="existing"){
-  if(c.engine!=="BDVencord"||!opts.installPlugin)throw Error("BDVencord introuvable. Actualise la liste.");
-  check(c);
+ if(!c.installed||c.kind==="yapfast")throw Error("Client incompatible.");
+ if(!remove&&!["BDVencord","BetterDiscord"].includes(engine))throw Error("Moteur non pris en charge.");
+ if(c.engine==="BetterDiscord"&&(remove||engine!=="BetterDiscord"))throw Error("Utilise l’assistant BetterDiscord pour le désinstaller.");
+ check(c);
+ const update=(pct,label)=>onProgress?.({pct,label});
+ if(!remove&&engine==="BetterDiscord")return betterDiscord(c,opts,payload,update,check);
+ if(!remove&&c.engine==="BDVencord"&&opts.installPlugin){
   transaction(write=>addPlugin(c.profile,payload,write));
   return {message:"AutoQuest installé. BDVencord a été conservé."};
  }
- if(!remove&&(!["BDVencord","Vencord"].includes(engine)||(opts.installPlugin&&engine!=="BDVencord")))throw Error("AutoQuest nécessite BDVencord.");
- check(c);
- const update=(pct,label)=>onProgress?.({pct,label});
  update(5,"Vérification de "+c.flavor);
  const files=remove?null:await packages.engine(engine,c.kind==="vesktop",update);
  check(c);

@@ -16,7 +16,7 @@ AutoQuest ajoute les commandes **Tout lancer** et **Réclamer les récompenses**
 ## Installation
 
 1. Télécharge [AutoQuest.plugin.js](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/AutoQuest.plugin.js) depuis la dernière version de Sparkle. Si tu as déjà installé AutoQuest avec Sparkle, passe à l’étape 4.
-2. Dans Discord, ouvre **Paramètres utilisateur → BD Plugins → Open Plugin Folder**.
+2. Dans les paramètres de Discord, ouvre **BD Plugins** ou **BetterDiscord → Plugins**, puis **Open Plugin Folder**.
 3. Copie le fichier dans ce dossier et active **AutoQuest**. Pour une mise à jour, remplace le fichier existant.
 4. Ouvre **Quêtes**. La roue dentée de la bannière donne accès aux mêmes préférences que **BD Plugins**.
 

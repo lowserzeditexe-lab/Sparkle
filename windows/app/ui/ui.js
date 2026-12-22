@@ -16,29 +16,38 @@ const current=()=>apps.find(c=>c.id===$("client").value);
 const label=c=>c.flavor.replace(/^Discord(?=.)/,"Discord ")+(c.portable?" portable":"");
 function choose(){
  const c=current();if(!c)return;
- const external=c.kind==="yapfast",bd=$("engine").value==="BDVencord",keep=$("engine").value==="existing";
+ const external=c.kind==="yapfast",engine=$("engine").value,better=engine==="BetterDiscord";
+ const same=c.engine===engine;
+ const blocked=!remove&&c.kind==="discord"&&((better&&!same&&(c.engine||c.patched))||(!better&&c.engine==="BetterDiscord"));
  $("heading").textContent=remove?"Désinstallation":"Installation";
  $("lead").textContent=remove?"Choisis le client à restaurer.":"Choisis une installation détectée sur ce PC.";
- $("clientState").textContent=[c.version,c.engine||"","",c.pluginVersion&&c.engine==="BDVencord"?"AutoQuest "+c.pluginVersion:""].filter(Boolean).join(" · ")||"Détecté sur ce PC";
+ $("clientState").textContent=[c.version,c.engine,c.pluginVersion&&["BetterDiscord","BDVencord"].includes(c.engine)?"AutoQuest "+c.pluginVersion:""].filter(Boolean).join(" · ")||"Détecté sur ce PC";
  $("external").hidden=!external||remove;
  $("engineRow").hidden=$("pluginRow").hidden=external||remove;
- $("plugin").disabled=keep||!bd;$("plugin").checked=keep||bd&&wantsPlugin;
- $("compat").textContent=keep?"Garder BDVencord tel quel":bd?"Installer BDVencord":"Installer Vencord standard";
- $("pluginNote").textContent=keep||bd?"Ajouter ou mettre à jour le plugin":"Nécessite BDVencord";
+ $("plugin").disabled=better&&same;
+ $("plugin").checked=$("plugin").disabled||wantsPlugin;
+ const keep=same&&$("plugin").checked;
+ $("compat").textContent=blocked?"Changement de moteur":keep?"Moteur conservé · plugin seul":better?"Assistant officiel BetterDiscord":same?"Mettre à jour BDVencord":"Installer BDVencord";
+ $("pluginNote").textContent=better?"Activation dans BetterDiscord → Plugins":"Ajouter ou mettre à jour le plugin";
  $("externalTitle").textContent="Client détecté · Incompatible";
- $("externalNote").textContent="Yapfast ne charge pas les extensions Vencord ou BetterDiscord. Sparkle ne modifiera pas son installation.";
- $("install").disabled=external;
- $("hint").textContent=remove?"Seul ce client sera restauré. Les profils et les plugins seront conservés.":external?"Choisis Discord ou Vesktop pour installer AutoQuest.":"Quitte complètement "+label(c)+" avant de continuer."+(c.kind==="discord"&&$("plugin").checked?" Les éditions de Discord partagent le dossier des plugins.":"");
- $("install").textContent=remove?"Continuer":external?"Indisponible":keep&&c.pluginVersion?"Mettre à jour":!keep&&c.engine===$("engine").value?"Mettre à jour":"Installer";
+ $("externalNote").textContent="Yapfast ne charge ni BDVencord ni BetterDiscord.";
+ $("install").disabled=!!(external||blocked);
+ $("hint").textContent=remove?"Les profils et les plugins seront conservés.":external?"Choisis Discord ou Vesktop pour installer AutoQuest.":
+  blocked?c.engine==="BetterDiscord"?"Désinstalle BetterDiscord avec son assistant officiel, puis actualise Sparkle.":"Restaure Discord avec Désinstaller avant de passer à BetterDiscord.":
+  better&&!same?"Ferme Discord. Sparkle ouvrira l’assistant officiel. Choisis "+label(c)+" puis ferme l’assistant.":
+  "Quitte complètement "+label(c)+" avant de continuer."+(c.kind==="discord"&&$("plugin").checked?" Les éditions de Discord partagent le dossier des plugins.":"");
+ $("install").textContent=remove?"Continuer":external||blocked?"Indisponible":better&&!same?"Ouvrir l’assistant":same&&(!keep||c.pluginVersion)?"Mettre à jour":"Installer";
  $("location").textContent=c.exe;$("location").title=c.exe;
 }
 function selectClient(){
  const c=current();if(!c)return;
- $("engine").replaceChildren(new Option("BDVencord"),new Option("Vencord"));
- if(c.engine==="BDVencord")$("engine").add(new Option("Plugin seul","existing"),0);
- $("engine").value=c.engine==="BDVencord"?"existing":c.engine||"BDVencord";
+ const engines=c.kind==="discord"?["BDVencord","BetterDiscord"]:c.kind==="vesktop"?["BDVencord"]:[];
+ $("engine").replaceChildren(...engines.map(name=>new Option(name,name)));
+ $("engine").value=engines.includes(c.engine)?c.engine:"BDVencord";
+ $("engine").disabled=engines.length<2;
  choose();
 }
+
 function configure(uninstall,id){
  remove=uninstall;
  const list=apps.filter(c=>!remove||c.patched);

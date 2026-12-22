@@ -1,8 +1,7 @@
 "use strict";
 const https=require("node:https"),crypto=require("node:crypto");
 const repositories=new Map([
- ["Vencord","Vendicated/Vencord"],["BDVencord","TheLazySquid/BDVencord"],
- ["Yapfast","yapfast/yapfast"],["Vesktop","Vencord/Vesktop"]
+ ["BetterDiscord","BetterDiscord/Installer"],["BDVencord","TheLazySquid/BDVencord"]
 ]);
 function fetchBytes(url,hops=0){
  return new Promise((resolve,reject)=>{
@@ -34,6 +33,7 @@ async function download(asset){
  return bytes;
 }
 async function engine(name,desktop,progress){
+ if(name!=="BDVencord")throw Error("Moteur non pris en charge.");
  const names=desktop?["vencordDesktopMain.js","vencordDesktopPreload.js","vencordDesktopRenderer.js","vencordDesktopRenderer.css"]:["patcher.js","preload.js","renderer.js","renderer.css"];
  const assets=await release(name);
  const files={"package.json":Buffer.from("{}")};
@@ -43,4 +43,21 @@ async function engine(name,desktop,progress){
  }
  return files;
 }
-module.exports={engine,release};
+async function installBetterDiscord(beforeOpen){
+ const assets=await release("BetterDiscord");
+ const exe=await download(assets.find(a=>a.name==="BetterDiscord-Installer-Windows.exe"));
+ const fs=require("node:fs"),path=require("node:path");
+ const temp=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"Sparkle-BD-"));
+ const file=path.join(temp,"BetterDiscord-Installer-Windows.exe");
+ try{
+  fs.writeFileSync(file,exe,{flag:"wx"});
+  beforeOpen();
+  const run=require("node:util").promisify(require("node:child_process").execFile);
+  await run(file,[],{cwd:temp});
+ }finally{
+  try{fs.unlinkSync(file);fs.rmdirSync(temp)}catch{}
+ }
+}
+module.exports={engine,release,installBetterDiscord};
+
+
