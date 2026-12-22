@@ -15,7 +15,7 @@
 
 Sparkle réunit des plugins qui ajoutent des fonctions directement aux écrans de Discord. Le premier, **AutoQuest**, transforme la page Quêtes en tableau de suivi. Tu y retrouves les objectifs en cours, les quêtes en attente et les récompenses disponibles.
 
-**Aujourd’hui**, [Sparkle Installer 1.2.3](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) détecte ton client Windows et installe AutoQuest 1.24.1 avec BDVencord ou BetterDiscord. Si le moteur sélectionné est déjà présent, laisse AutoQuest coché pour mettre à jour le plugin seul. Tu peux aussi installer AutoQuest manuellement.
+**Aujourd’hui**, [Sparkle Installer 1.2.3](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) détecte ton client Windows et installe AutoQuest 1.25.0 avec BDVencord ou BetterDiscord. Si le moteur sélectionné est déjà présent, laisse AutoQuest coché pour mettre à jour le plugin seul. Tu peux aussi installer AutoQuest manuellement.
 
 <p align="center">
   <img src="docs/home.png" width="48%" alt="Clients détectés par Sparkle Installer">
@@ -53,6 +53,12 @@ La roue dentée de la bannière ouvre les réglages d’AutoQuest.
 > Le plugin est embarqué. L’installation d’un moteur nécessite une connexion à GitHub. Sparkle vérifie la taille et l’empreinte SHA-256 des fichiers téléchargés.
 
 **Installation manuelle** · Si tu utilises déjà BDVencord ou BetterDiscord, tu peux aussi télécharger [AutoQuest.plugin.js](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/AutoQuest.plugin.js) seul et le placer dans le dossier des plugins de ton moteur.
+
+## Mises à jour d’AutoQuest
+
+Dans les réglages d’AutoQuest, clique sur **Vérifier les mises à jour**. La vérification automatique est activée par défaut au démarrage puis toutes les six heures. Si une version plus récente est disponible, choisis **Mettre à jour** dans la notification ou **Installer** dans les réglages quand tu es prêt.
+
+Le plugin vérifie l’empreinte SHA-256 du fichier publié sur GitHub puis conserve la version précédente dans `AutoQuest.plugin.js.bak`. Recharge Discord si la nouvelle version n’apparaît pas. Cette commande met à jour uniquement AutoQuest. La première installation de la version 1.25.0 se fait via Sparkle ou le téléchargement du plugin.
 
 ## Compatibilité
 

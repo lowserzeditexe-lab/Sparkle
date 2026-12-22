@@ -2,7 +2,7 @@
  * @name AutoQuest
  * @author 999none
  * @description AutoQuest integration for BDVencord with an embedded Rust/WebAssembly core. Based on aamiaa’s quest script.
- * @version 1.24.1
+ * @version 1.25.0
  */
 
 module.exports = (() => {
@@ -11,11 +11,10 @@ module.exports = (() => {
      * ================================================================ */
     const META = {
         name: "AutoQuest",
-        version: "1.24.1",
+        version: "1.25.0",
         description: "Automatically completes Discord quests (aligned with aamiaa gist rev de novembre 2025, video-progress sleep-first pattern).",
-        github: "",
-        updateUrl: "",
-        updateCheckUrl: ""
+        github: "https://github.com/lowserzeditexe-lab/Sparkle",
+        updateCheckUrl: "https://api.github.com/repos/lowserzeditexe-lab/Sparkle/releases/latest"
     };
 
 
@@ -402,6 +401,8 @@ module.exports = (() => {
     return class AutoQuest {
         constructor() {
             this.engine = engine;
+            this._updateEpoch=0;
+            this._updateViews=new Set();
             this.settings = { ...DEFAULT_SETTINGS };
             this.modules = {};
             this.activeJobs = new Map();
@@ -464,9 +465,7 @@ module.exports = (() => {
             this.pollInterval = setInterval(() => this.checkNewQuests(), 300_000);
             this.checkNewQuests();
 
-            if (this.settings.autoUpdate) {
-                setTimeout(() => this.checkForUpdates(), 10_000);
-            }
+            this._scheduleUpdates();
 
 
 
@@ -474,6 +473,7 @@ module.exports = (() => {
         }
 
         stop() {
+            this._clearUpdate();
             this._running = false;
             this.stopAutoComplete();
             this._clearConsoleWatch();
@@ -530,7 +530,7 @@ module.exports = (() => {
 
         _settingsFields() {
             const fr = this.getLocale().startsWith("fr");
-            const updates = !!(META.updateCheckUrl || META.updateUrl);
+
             return [
                 {id:"autoComplete", name:fr?"Lancement automatique":"Auto-complete",
                     note:fr?"Accepte et lance les quêtes compatibles en arrière-plan.":this.t("settingsAutoCompleteNote")},
@@ -553,8 +553,8 @@ module.exports = (() => {
                     note:fr?"Les récompenses à réclamer restent visibles.":"Unclaimed rewards stay visible."},
                 {id:"notifications",name:"Notifications",
                     note:fr?"Affiche une notification quand une nouvelle quête est disponible.":this.t("settingsNotificationsNote")},
-                {id:"autoUpdate",name:fr?"Mises à jour automatiques":"Automatic updates",
-                    note:updates ? this.t("settingsAutoUpdateNote") : fr?"Aucune source de mise à jour configurée.":"Preference saved. No update source configured."}
+                {id:"autoUpdate",name:fr?"Vérification automatique":"Automatic update checks",
+                    note:fr?"Au démarrage puis toutes les 6 h. Tu choisis quand installer.":"At startup and every 6 hours. You choose when to install."}
             ];
         }
 
@@ -567,6 +567,7 @@ module.exports = (() => {
             if (this.settings[id]===value) return;
             this.settings[id]=value;
             this.saveSettings();
+            if (id==="autoUpdate") value ? this._scheduleUpdates(500) : this._clearUpdate();
             if (!this._running) return;
             if(["hideXbox","hideUnsupported","hideClaimed"].includes(id) && this.observer)this._scanPage();
             if (id==="maxConcurrent") this._pump();
@@ -581,6 +582,10 @@ module.exports = (() => {
         _settingsView(close) {
             const React=BdApi.React,h=React.createElement,fr=this.getLocale().startsWith("fr");
             const [,bump]=React.useReducer(n=>n+1,0);
+            React.useEffect(()=>{
+                this._updateViews.add(bump);
+                return ()=>this._updateViews.delete(bump);
+            },[]);
             const fields=this._settingsFields().map(({id,name,note,options})=>{
                 const value=this.settings[id];
                 const onChange=e=>{
@@ -602,7 +607,13 @@ module.exports = (() => {
                     close&&h("button",{autoFocus:true,"aria-label":fr?"Fermer":"Close",onClick:close},
                         h("svg",{viewBox:"0 0 24 24","aria-hidden":true},h("path",{d:"M5 5l14 14M19 5L5 19",stroke:"currentColor",strokeWidth:1.75,strokeLinecap:"round"})))),
                 h("div",{className:"aq-fields"},fields),
-                h("footer",null,"AutoQuest "+META.version+" · "+engine));
+                h("footer",null,
+                    h("span",null,"AutoQuest "+(this._updated||META.version)+" · "+engine),
+                    h("button",{type:"button",className:"aq-update",disabled:!!(this._updateTask||this._updated),
+                        onClick:()=>{if(this._candidate)this._installUpdate(this._candidate);else {this.checkForUpdates(true);bump()}}},
+                        this._updated?(fr?"Installée":"Installed"):this._updateTask?(fr?"Vérification…":"Checking…"):
+                        this._candidate?(fr?"Installer ":"Install ")+this._candidate.version:
+                        fr?"Vérifier les mises à jour":"Check for updates")));
         }
 
         /* ================================================================
@@ -2587,62 +2598,129 @@ module.exports = (() => {
         /* ================================================================
          *  AUTO-UPDATE
          * ================================================================ */
-        async checkForUpdates() {
-            // Skip update check if no URLs configured
-            if (!META.updateCheckUrl && !META.updateUrl) return;
+        _scheduleUpdates(delay=10_000) {
+            clearTimeout(this._updateTimer);
+            if (!this._running || !this.settings.autoUpdate) return;
+            this._updateTimer=setTimeout(async()=>{
+                await this.checkForUpdates();
+                this._scheduleUpdates(6*60*60*1000);
+            },delay);
+        }
+
+        _clearUpdate() {
+            clearTimeout(this._updateTimer);
+            this._updateEpoch++;
+            this._updateTask=null;
+            this._candidate=null;
+            try { this._dismissUpdate?.(); } catch {}
+            this._dismissUpdate=null;
+        }
+
+        _pluginVersion(source) {
+            const header=source.slice(0,2048).match(/^\/\*\*[\s\S]*?\*\//)?.[0];
+            if (!header || !/^\s*\*\s+@name\s+AutoQuest\s*$/m.test(header)) throw Error("Invalid AutoQuest header");
+            const version=header.match(/^\s*\*\s+@version\s+(\d{1,8}\.\d{1,8}\.\d{1,8})\s*$/m)?.[1];
+            if (!version) throw Error("Invalid version");
+            return version;
+        }
+
+        async _updateFetch(url) {
+            const res=await BdApi.Net.fetch(url,{headers:{"User-Agent":"AutoQuest/"+META.version,"Accept":"*/*"},timeout:15000,redirect:"follow"});
+            if (!res.ok) throw Error("GitHub HTTP "+res.status);
+            return res;
+        }
+
+        async _fetchCandidate() {
+            const release=await (await this._updateFetch(META.updateCheckUrl)).json();
+            const file="AutoQuest.plugin.js";
+            const asset=release.assets?.find(a=>a.name===file);
+            const url=META.github+"/releases/download/"+encodeURIComponent(release.tag_name)+"/"+file;
+            if (release.draft || release.prerelease || !asset || asset.browser_download_url!==url ||
+                !Number.isInteger(asset.size) || asset.size<100 || asset.size>5*1024*1024 ||
+                !/^sha256:[a-f0-9]{64}$/.test(asset.digest)) throw Error("Invalid release asset");
+            const data=await (await this._updateFetch(url)).arrayBuffer();
+            if (data.byteLength!==asset.size) throw Error("Incomplete download");
+            const hash=new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256",data));
+            const digest="sha256:"+Array.from(hash,x=>x.toString(16).padStart(2,"0")).join("");
+            if (digest!==asset.digest) throw Error("SHA-256 mismatch");
+            const code=new TextDecoder("utf-8",{fatal:true}).decode(data);
+            const version=this._pluginVersion(code);
+            const current=META.version.split(".").map(Number);
+            const parts=version.split(".").map(Number);
+            const i=parts.findIndex((n,k)=>n!==current[k]);
+            return i!==-1 && parts[i]>current[i] ? {code,version} : null;
+        }
+
+        async checkForUpdates(manual=false) {
+            const epoch=this._updateEpoch;
+            const fr=this.getLocale().startsWith("fr");
+            const valid=()=>epoch===this._updateEpoch && (manual || (this._running && this.settings.autoUpdate));
+            if (!valid()) return;
+            const task=this._updateTask ??= this._fetchCandidate();
             try {
-                const cleanFetch = this._getCleanFetch();
-                // First try GitHub releases API
-                let latest = null;
-                try {
-                    const res = await cleanFetch(META.updateCheckUrl);
-                    if (res.ok) {
-                        const data = await res.json();
-                        latest = (data.tag_name || data.name || "").replace(/^v/, "");
-                    }
-                } catch {}
-                // Fallback: fetch the raw plugin file and parse version from header
-                if (!latest) {
-                    try {
-                        const res = await cleanFetch(META.updateUrl);
-                        if (res.ok) {
-                            const text = await res.text();
-                            const match = text.match(/@version\s+(\S+)/);
-                            if (match) latest = match[1];
-                        }
-                    } catch {}
+                const next=await task;
+                if (!valid()) return;
+                const changed=this._candidate?.version!==next?.version;
+                this._candidate=next;
+                if (changed) {
+                    try { this._dismissUpdate?.(); } catch {}
+                    this._dismissUpdate=null;
                 }
-                if (!latest || !this._isNewer(latest, META.version)) return;
-                BdApi.UI.showNotice(`${this.t("updateReady")} (v${latest})`, { type: "info", buttons: [{ label: "Update", onClick: () => this._installUpdate() }] });
-            } catch (err) { console.warn("[AutoQuest] Update check failed:", err); }
+                if (!next) {
+                    if (manual) BdApi.UI.showToast(fr?"AutoQuest est à jour.":"AutoQuest is up to date.",{type:"success"});
+                    return;
+                }
+                if (changed || manual) {
+                    const text="AutoQuest "+next.version+(fr?" est disponible.":" is available.");
+                    if (typeof BdApi.UI.showNotice==="function") {
+                        if (typeof this._dismissUpdate==="function") this._dismissUpdate();
+                        this._dismissUpdate=BdApi.UI.showNotice(text,{type:"info",buttons:[{
+                            label:fr?"Mettre à jour":"Update", onClick:()=>this._installUpdate(next)
+                        }]});
+                    } else BdApi.UI.showToast(text,{type:"info"});
+                }
+            } catch (e) {
+                if (!valid()) return;
+                console.warn("[AutoQuest] Update check:",e.message);
+                if (manual) BdApi.UI.showToast(fr?"Vérification impossible. Réessaie plus tard.":"Check failed. Try again later.",{type:"error"});
+            } finally {
+                if (this._updateTask===task) this._updateTask=null;
+                if (valid()) this._updateViews.forEach(refresh=>refresh());
+            }
         }
 
-        async _installUpdate() {
-            if (!META.updateUrl) return;
+        _installUpdate(next) {
+            if (!next || next!==this._candidate || this._installing) return;
+            const fr=this.getLocale().startsWith("fr");
+            this._installing=true;
             try {
-                const cleanFetch = this._getCleanFetch();
-                const res = await cleanFetch(META.updateUrl);
-                if (!res.ok) throw new Error("Download failed");
-                const code = await res.text();
-                const fs = require("fs");
-                const path = require("path");
-                const dest = path.join(BdApi.Plugins.folder, `${META.name}.plugin.js`);
-                fs.writeFileSync(dest, code, "utf-8");
-                BdApi.UI.showToast("AutoQuest updated --- reloading...", { type: "success" });
-            } catch (err) {
-                console.error("[AutoQuest] Update install failed:", err);
-                BdApi.UI.showToast("Update failed. Please update manually.", { type: "error" });
+                const fs=require("fs"),path=require("path");
+                const dest=path.join(BdApi.Plugins.folder,"AutoQuest.plugin.js");
+                const old=fs.readFileSync(dest,"utf8");
+                if (this._pluginVersion(old)!==META.version) throw Error("Local version changed");
+                const temp=dest+"."+globalThis.crypto.randomUUID()+".tmp";
+                let created=false;
+                try {
+                    fs.writeFileSync(temp,next.code,{encoding:"utf8",flag:"wx"});
+                    created=true;
+                    if (fs.readFileSync(temp,"utf8")!==next.code) throw Error("Write verification failed");
+                    fs.writeFileSync(dest+".bak",old,"utf8");
+                    if (fs.readFileSync(dest+".bak","utf8")!==old) throw Error("Backup failed");
+                    fs.renameSync(temp,dest);
+                    created=false;
+                } finally {
+                    if (created) try { fs.unlinkSync(temp); } catch {}
+                }
+                this._clearUpdate();
+                this._updated=next.version;
+                BdApi.UI.showToast("AutoQuest "+next.version+(fr?" installé. Recharge Discord si nécessaire.":" installed. Reload Discord if necessary."),{type:"success"});
+            } catch (e) {
+                console.warn("[AutoQuest] Update install:",e.message);
+                BdApi.UI.showToast(fr?"Installation impossible. Télécharge le plugin depuis les releases Sparkle.":"Installation failed. Download the plugin from Sparkle releases.",{type:"error"});
+            } finally {
+                this._installing=false;
+                this._updateViews.forEach(refresh=>refresh());
             }
-        }
-
-        _isNewer(a, b) {
-            const pa = a.split(".").map(Number);
-            const pb = b.split(".").map(Number);
-            for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-                if ((pa[i] || 0) > (pb[i] || 0)) return true;
-                if ((pa[i] || 0) < (pb[i] || 0)) return false;
-            }
-            return false;
         }
     };
 })();

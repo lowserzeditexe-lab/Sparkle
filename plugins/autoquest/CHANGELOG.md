@@ -1,5 +1,10 @@
 # Versions
 
+## 1.25.0
+
+- Vérification automatique et manuelle depuis les releases Sparkle.
+- Installation sur confirmation, vérification SHA-256 et sauvegarde de la version précédente.
+
 ## 1.24.1
 
 - Le filtre des quêtes non prises en charge inclut les quêtes uniquement manuelles. Les alternatives automatiques et les récompenses à réclamer restent visibles.

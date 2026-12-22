@@ -6,7 +6,7 @@ Chaque plugin dispose de son propre dossier, de ses sources, de ses tests et de 
 
 | Plugin | Version | Fonction | Disponibilité |
 | --- | --- | --- | --- |
-| [AutoQuest](autoquest) | 1.24.1 | Lancement, suivi et réclamation des récompenses depuis la page Quêtes | [Inclus dans Sparkle Installer](../windows/payload/AutoQuest.plugin.js) ou [téléchargement séparé](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/AutoQuest.plugin.js) |
+| [AutoQuest](autoquest) | 1.25.0 | Lancement, suivi et réclamation des récompenses depuis la page Quêtes | [Inclus dans Sparkle Installer](../windows/payload/AutoQuest.plugin.js) ou [téléchargement séparé](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/AutoQuest.plugin.js) |
 
 ## Ajouter un plugin à la suite
 

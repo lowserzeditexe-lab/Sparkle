@@ -94,4 +94,6 @@ a[data-aq-nav]>.aq-nav-logo{position:absolute!important;inset:0!important;margin
 a[data-aq-nav][data-aq-current]{box-shadow:inset 0 0 0 1px #ffffff50;background:#191919!important}
 a[data-aq-nav]:is(:hover,:focus-visible){box-shadow:inset 0 0 0 1px #ffffff90;background:#222!important}
 a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
-
+.aq-options footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;position:relative}
+.aq-options footer .aq-update{min-height:32px;padding:5px 12px;font-size:13px;border-radius:8px}
+.aq-options footer .aq-update:disabled{opacity:.7;cursor:default}

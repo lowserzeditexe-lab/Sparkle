@@ -34,7 +34,13 @@ La version distribuée embarque le moteur Rust/WebAssembly. Aucun outil de compi
 | Masquer les quêtes non prises en charge | Masque aussi les quêtes sans méthode automatique. Les récompenses à réclamer restent visibles. |
 | Masquer les quêtes déjà récupérées | Masque les récompenses déjà réclamées. |
 | Notifications | Signale les nouvelles quêtes. |
-| Mises à jour automatiques | Préférence enregistrée. La version 1.24.1 ne dispose pas de source de mise à jour. |
+| Vérification automatique | Recherche les mises à jour au démarrage et toutes les six heures. L’installation se fait après ton clic. |
+
+## Mises à jour
+
+À partir de la version 1.25.0, **Vérifier les mises à jour** fonctionne même si la vérification automatique est désactivée. AutoQuest consulte la dernière release stable de Sparkle et compare la version inscrite dans le fichier du plugin. Les deux numéros de version sont indépendants.
+
+Choisis **Installer** dans les réglages ou **Mettre à jour** dans la notification. Le fichier est contrôlé avec l’empreinte SHA-256 de GitHub avant remplacement. Pour revenir à la version précédente, ferme Discord, déplace le fichier actuel hors du dossier des plugins et renomme `AutoQuest.plugin.js.bak` en `AutoQuest.plugin.js`.
 
 ## Dépannage
 

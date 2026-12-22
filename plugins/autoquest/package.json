@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "node build.cjs",
-    "test": "node check.cjs && node tests/icons.cjs && node tests/order.cjs && node tests/page.cjs && node tests/activity.cjs && node tests/navigation.cjs",
+    "test": "node check.cjs && node tests/icons.cjs && node tests/order.cjs && node tests/page.cjs && node tests/activity.cjs && node tests/navigation.cjs && node tests/updates.cjs",
     "verify": "npm run build && npm test && node package.cjs",
     "check:bundle": "node bundle.cjs",
     "sync:bundle": "npm run verify && node bundle.cjs --write"
