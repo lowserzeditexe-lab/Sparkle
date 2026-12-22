@@ -1,6 +1,8 @@
 <div align="center">
 
-# ✦ Sparkle
+<img src="docs/sparkle.svg" width="104" height="104" alt="Logo Sparkle">
+
+# Sparkle
 
 **Installe AutoQuest sur Discord ou Vesktop depuis une seule fenêtre.**
 
