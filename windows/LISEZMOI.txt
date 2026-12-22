@@ -1,0 +1,13 @@
+Sparkle 1.2.1  /  AutoQuest 1.24.1
+
+Ferme ton client Discord ou Vesktop depuis la zone de notification.
+Ouvre Sparkle.exe, clique sur Installer et sélectionne le client détecté.
+Choisis BDVencord et coche AutoQuest. Si BDVencord est déjà installé,
+choisis Plugin seul. Relance le client et ouvre la page Quêtes.
+
+Désinstaller restaure la configuration du client et conserve les plugins.
+Pour désactiver AutoQuest, ouvre les paramètres BD Plugins.
+
+Projet indépendant de Discord. L’automatisation peut entraîner des
+restrictions de compte. Les CAPTCHA restent manuels.
+https://github.com/lowserzeditexe-lab/Sparkle

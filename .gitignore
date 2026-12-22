@@ -94,3 +94,6 @@ backend/dist_installers/Sparkle-Windows-x64.zip
 credentials.json
 *.key
 .credentials
+
+*.pfx
+*.p12
