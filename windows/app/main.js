@@ -3,6 +3,9 @@ const path = require("path");
 const installer = require("./clients");
 
 
+app.setName("Sparkle");
+if (process.platform === "win32") app.setAppUserModelId("lowserzeditexe-lab.Sparkle.Installer");
+
 function payloadDir() {
   return app.isPackaged
     ? path.join(process.resourcesPath, "payload")
