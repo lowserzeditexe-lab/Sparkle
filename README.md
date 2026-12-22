@@ -4,7 +4,7 @@
 
 **Installe AutoQuest sur Discord ou Vesktop depuis une seule fenêtre.**
 
-[![Télécharger Sparkle pour Windows](https://img.shields.io/badge/Télécharger_Sparkle-Windows_x64-ade6c2?style=for-the-badge&labelColor=202020)](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle.exe)
+[![Télécharger Sparkle pour Windows](https://img.shields.io/badge/Télécharger_Sparkle-Windows_x64-ade6c2?style=for-the-badge&labelColor=202020)](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle.-.Installer.exe)
 [![Release](https://img.shields.io/github/v/release/lowserzeditexe-lab/Sparkle?style=for-the-badge&color=dddddd&labelColor=202020)](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest)
 
 [Installation](#installation)　·　[Compatibilité](#compatibilité)　·　[Versions](https://github.com/lowserzeditexe-lab/Sparkle/releases)　·　[Signaler un problème](https://github.com/lowserzeditexe-lab/Sparkle/issues/new)
@@ -13,17 +13,19 @@
 
 </div>
 
-Sparkle détecte les clients installés et reconnaît Vencord ou BDVencord. **AutoQuest 1.24.1 est inclus** dans Sparkle 1.2.1. Si tu utilises déjà BDVencord, tu peux mettre à jour le plugin en conservant ton moteur.
+Sparkle détecte les clients installés et reconnaît Vencord ou BDVencord. **AutoQuest 1.24.1 est inclus** dans Sparkle 1.2.2. Si tu utilises déjà BDVencord, tu peux mettre à jour le plugin en conservant ton moteur.
 
 ## Installation
 
-1. Télécharge [Sparkle.exe](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle.exe) et quitte complètement ton client depuis la zone de notification Windows.
+1. Télécharge [Sparkle - Installer.exe](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle.-.Installer.exe) et quitte complètement ton client depuis la zone de notification Windows.
 2. Ouvre Sparkle, clique sur **Installer** et vérifie le chemin du client. Pour une installation portable, utilise **Localiser un client…** et sélectionne son fichier `.exe`.
 3. Choisis **BDVencord** et coche **AutoQuest**. Si BDVencord est déjà détecté, laisse **Plugin seul** sélectionné.
 4. Confirme, puis relance le client et ouvre **Quêtes**. Les réglages sont aussi disponibles dans **BD Plugins**.
 
 > [!NOTE]
 > Le plugin est embarqué. L’installation d’un moteur nécessite une connexion à GitHub. Sparkle vérifie la taille et l’empreinte SHA-256 des fichiers téléchargés.
+
+**Installation manuelle** · Si tu utilises déjà BDVencord, tu peux aussi télécharger [AutoQuest.plugin.js](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/AutoQuest.plugin.js) seul et le placer dans le dossier ouvert depuis **BD Plugins → Open Plugin Folder**.
 
 ## Compatibilité
 
@@ -40,10 +42,10 @@ Vencord standard peut être installé seul. Pour charger le fichier `.plugin.js`
 <details>
 <summary><b>Comment vérifier le téléchargement ?</b></summary>
 
-L’exécutable Windows est non signé. Télécharge [SHA256SUMS](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/SHA256SUMS) depuis la même release et compare son empreinte avec le résultat de cette commande PowerShell dans le dossier du téléchargement.
+L’exécutable Windows est non signé. Compare l’empreinte SHA-256 indiquée dans les [notes de version](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) avec le résultat de cette commande PowerShell dans le dossier du téléchargement.
 
 ```powershell
-Get-FileHash .\Sparkle.exe -Algorithm SHA256
+Get-FileHash .\Sparkle.-.Installer.exe -Algorithm SHA256
 ```
 
 </details>
