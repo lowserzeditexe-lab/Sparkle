@@ -29,15 +29,19 @@ canvas.aq-contours{position:absolute;inset:0;width:100%;height:100%;z-index:-1;p
 .aq-summary>div+div{border-top:1px solid #ffffff12}
 .aq-summary b{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;color:#eee}
 .aq-summary .aq-tracker{font-size:16px;color:#eee;font-weight:600;padding-bottom:9px}
-.aq-tracker span{white-space:nowrap}
+.aq-summary .aq-tracker{gap:6px}
+.aq-tracker span{margin-right:auto;line-height:1.15}
+.aq-hero .aq-update.aq-ready{background:#1d3025;color:#b1ebc4;border-color:#487859}
+@keyframes aq-checking{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){.aq-update[aria-busy=true] svg{animation:aq-checking 1s linear infinite}}
 .aq-tracker span:before{content:"";display:inline-block;width:6px;height:6px;margin:0 9px 3px 0;border-radius:50%;background:#a5d6b3;box-shadow:0 0 9px #a5d6b350}
-.aq-hero .aq-gear,.aq-options header button{flex:none;padding:0;width:37px;height:37px;min-height:0}
+.aq-hero .aq-update,.aq-hero .aq-gear,.aq-options header button{flex:none;padding:0;width:37px;height:37px;min-height:0}
 .aq-note{position:absolute;z-index:6;left:4%;right:4%;bottom:3%;font-size:14px;color:#eee;background:#191919fa;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border:1px solid #444;border-radius:10px;max-height:24%;overflow:auto;overflow-wrap:anywhere}
 .aq-note button{min-height:28px;padding:0 8px}
 @container(max-width:770px){.aq-actions{flex-direction:column}.aq-main{gap:16px}.aq-actions button{justify-content:flex-start}}
 @container(max-width:590px){
  .aq-hero{flex-direction:column;justify-content:center;align-items:stretch;gap:20px;padding:22px 5cqw}
- .aq-brand{width:min(62cqw,252px)}.aq-main{align-items:stretch;gap:17px}
+ .aq-brand{width:min(62cqw,252px,calc(90cqw - 90px));min-height:37px;display:grid;align-items:center}.aq-main{align-items:stretch;gap:17px}
  .aq-actions button{min-height:39px;font-size:14px;justify-content:center}
  .aq-summary{display:flex;align-items:stretch;width:100%;padding:10px 0}
  .aq-summary>div:not(.aq-tracker){flex:1;flex-direction:column-reverse;gap:1px;text-align:center;justify-content:center;font-size:clamp(11px,3.4cqw,14px)}
@@ -97,3 +101,12 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .aq-options footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;position:relative}
 .aq-options footer .aq-update{min-height:32px;padding:5px 12px;font-size:13px;border-radius:8px}
 .aq-options footer .aq-update:disabled{opacity:.7;cursor:default}
+
+.aq-display,.aq-display+label{border-top:1px solid #2d2d2d}
+.aq-display summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 0;font-weight:550;cursor:pointer}
+.aq-display summary::-webkit-details-marker{display:none}
+.aq-display summary::after{content:"";flex:none;width:7px;height:7px;margin:0 6px 3px 0;border:solid #ccc;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+.aq-display[open] summary::after{transform:rotate(225deg);margin:4px 6px 0 0}
+.aq-filter-count{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#ddd;padding:3px 9px;background:#282828;border-radius:20px}
+.aq-visibility{background:#101010;border:1px solid #303030;border-radius:12px;margin-bottom:14px;padding:0 14px}
+.aq-visibility label{min-height:58px;font-size:15px;gap:12px}

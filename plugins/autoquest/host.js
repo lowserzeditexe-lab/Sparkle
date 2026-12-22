@@ -2,7 +2,7 @@
  * @name AutoQuest
  * @author 999none
  * @description AutoQuest integration for BDVencord with an embedded Rust/WebAssembly core. Based on aamiaa’s quest script.
- * @version 1.25.0
+ * @version 1.25.1
  */
 
 module.exports = (() => {
@@ -11,7 +11,7 @@ module.exports = (() => {
      * ================================================================ */
     const META = {
         name: "AutoQuest",
-        version: "1.25.0",
+        version: "1.25.1",
         description: "Automatically completes Discord quests (aligned with aamiaa gist rev de novembre 2025, video-progress sleep-first pattern).",
         github: "https://github.com/lowserzeditexe-lab/Sparkle",
         updateCheckUrl: "https://api.github.com/repos/lowserzeditexe-lab/Sparkle/releases/latest"
@@ -568,6 +568,7 @@ module.exports = (() => {
             this.settings[id]=value;
             this.saveSettings();
             if (id==="autoUpdate") value ? this._scheduleUpdates(500) : this._clearUpdate();
+            if (id==="autoUpdate") this._updateViews.forEach(refresh=>refresh());
             if (!this._running) return;
             if(["hideXbox","hideUnsupported","hideClaimed"].includes(id) && this.observer)this._scanPage();
             if (id==="maxConcurrent") this._pump();
@@ -597,6 +598,16 @@ module.exports = (() => {
                     options?h("select",{...props,value,className:id==="questOrder"?"aq-sort":undefined},options.map(o=>h("option",{key:o.value,value:o.value},o.label))):
                     h("input",{...props,type:"checkbox",role:"switch",checked:!!value}));
             });
+            const visibility=fields.filter(row=>row.key.startsWith("hide"));
+            const rows=fields.filter(row=>!row.key.startsWith("hide"));
+            const enabled=visibility.filter(row=>this.settings[row.key]).length;
+            rows.splice(rows.findIndex(row=>row.key==="questOrder")+1,0,
+                h("details",{key:"display",className:"aq-display"},
+                    h("summary",null,
+                        h("span",null,fr?"Affichage":"Display",
+                            h("small",null,fr?"Publicités, Xbox, quêtes non prises en charge ou récupérées":"Ads, Xbox, unsupported and claimed quests")),
+                        h("span",{className:"aq-filter-count"},enabled+" / "+visibility.length)),
+                    h("div",{className:"aq-visibility"},visibility)));
             return h("div",{className:"aq-options"+(close?"":" aq-bd")},
                 h(Contours),
                 h("header",null,
@@ -606,14 +617,29 @@ module.exports = (() => {
                         h("div",null,h("strong",null,"AutoQuest"),close&&h("small",null,fr?"Réglages":"Settings"))),
                     close&&h("button",{autoFocus:true,"aria-label":fr?"Fermer":"Close",onClick:close},
                         h("svg",{viewBox:"0 0 24 24","aria-hidden":true},h("path",{d:"M5 5l14 14M19 5L5 19",stroke:"currentColor",strokeWidth:1.75,strokeLinecap:"round"})))),
-                h("div",{className:"aq-fields"},fields),
+                h("div",{className:"aq-fields"},rows),
                 h("footer",null,
                     h("span",null,"AutoQuest "+(this._updated||META.version)+" · "+engine),
-                    h("button",{type:"button",className:"aq-update",disabled:!!(this._updateTask||this._updated),
-                        onClick:()=>{if(this._candidate)this._installUpdate(this._candidate);else {this.checkForUpdates(true);bump()}}},
-                        this._updated?(fr?"Installée":"Installed"):this._updateTask?(fr?"Vérification…":"Checking…"):
-                        this._candidate?(fr?"Installer ":"Install ")+this._candidate.version:
-                        fr?"Vérifier les mises à jour":"Check for updates")));
+                    this._updateButton(fr)));
+        }
+
+        _updateButton(fr,icon) {
+            const h=BdApi.React.createElement;
+            const busy=!!this._updateTask;
+            const available=this._candidate && !busy;
+            const label=this._updated?(fr?"Mise à jour installée":"Update installed"):
+                busy?(fr?"Vérification…":"Checking…"):
+                available?(fr?"Installer AutoQuest ":"Install AutoQuest ")+this._candidate.version:
+                fr?"Vérifier les mises à jour":"Check for updates";
+            const symbol=this._updated?"M5 12l5 5L20 7":available?
+                "M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4":
+                "M20 5v5h-5M4 19v-5h5M20 10a8.2 8.2 0 0 0-15-2M4 14a8.2 8.2 0 0 0 15 2";
+            return h("button",{type:"button",className:"aq-update"+(available?" aq-ready":""),
+                title:label,"aria-label":label,"aria-busy":busy,disabled:busy||!!this._updated,
+                onClick:()=>{
+                    if(this._candidate)this._installUpdate(this._candidate);
+                    else this.checkForUpdates(true);
+                }},icon?icon(symbol):label);
         }
 
         /* ================================================================
@@ -1870,12 +1896,14 @@ module.exports = (() => {
                     };
                     refresh();
 
+                    self._updateViews.add(bump);
                     self._refreshPage = refresh;
                     const iv = setInterval(refresh, 5000);
                     self.modules.QuestsStore?.addChangeListener?.(refresh);
                     return () => {
                         clearInterval(iv);
                         self.modules.QuestsStore?.removeChangeListener?.(refresh);
+                        self._updateViews.delete(bump);
                         self._refreshPage = self._forceUpdate = null;
                     };
                 }, []);
@@ -1912,6 +1940,7 @@ module.exports = (() => {
                                     icon("M3 8h18v5H3zM5 13v8h14v-8M12 8v13M12 8C1 8 6 -4 12 8C18 -4 23 8 12 8"),self._claiming.size ? self.t("claiming") : label))),
                         h("div",{className:"aq-summary","aria-live":"polite"},
                             h("div",{className:"aq-tracker"},h("span",null,fr?"Suivi des quêtes":"Quest activity"),
+                                self._updateButton(fr,icon),
                                 h("button",{className:"aq-gear","aria-haspopup":"dialog",title:hint,"aria-label":hint,onClick:e=>self._showSettings(e.currentTarget)},
                                     icon("M9 3l.6-1h4.8l.6 2 2 1 2-.45 2.4 4.1-1.6 1.7v3.3l1.6 1.7-2.4 4.1-2-.45-2 1-.6 2H9.6L9 20l-2-1-2 .45-2.4-4.1 1.6-1.7v-3.3L2.6 8.65 5 4.55 7 5l2-1Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"))),
                             metric(fr?"En cours":"Running",active),
@@ -2657,6 +2686,7 @@ module.exports = (() => {
             const valid=()=>epoch===this._updateEpoch && (manual || (this._running && this.settings.autoUpdate));
             if (!valid()) return;
             const task=this._updateTask ??= this._fetchCandidate();
+            this._updateViews.forEach(refresh=>refresh());
             try {
                 const next=await task;
                 if (!valid()) return;

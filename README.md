@@ -15,7 +15,7 @@
 
 Sparkle réunit des plugins qui ajoutent des fonctions directement aux écrans de Discord. Le premier, **AutoQuest**, transforme la page Quêtes en tableau de suivi. Tu y retrouves les objectifs en cours, les quêtes en attente et les récompenses disponibles.
 
-**Aujourd’hui**, [Sparkle Installer 1.2.3](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) détecte ton client Windows et installe AutoQuest 1.25.0 avec BDVencord ou BetterDiscord. Si le moteur sélectionné est déjà présent, laisse AutoQuest coché pour mettre à jour le plugin seul. Tu peux aussi installer AutoQuest manuellement.
+**Aujourd’hui**, [Sparkle Installer 1.2.3](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) détecte ton client Windows et installe AutoQuest 1.25.1 avec BDVencord ou BetterDiscord. Si le moteur sélectionné est déjà présent, laisse AutoQuest coché pour mettre à jour le plugin seul. Tu peux aussi installer AutoQuest manuellement.
 
 <p align="center">
   <img src="docs/home.png" width="48%" alt="Clients détectés par Sparkle Installer">
@@ -36,7 +36,7 @@ Dans **Quêtes**, clique sur **Tout lancer** pour démarrer les quêtes compatib
 - **Affichage** · Place en tête les objectifs à terminer ou les récompenses à récupérer. Tu peux masquer les publicités, les quêtes incompatibles et celles déjà réclamées.
 - **Suivi manuel** · Sur Xbox et PlayStation, joue sur la console liée à ton compte. Pour un succès dans une activité, réalise l’objectif demandé. AutoQuest affiche la progression confirmée par Discord.
 
-La roue dentée de la bannière ouvre les réglages d’AutoQuest.
+La roue dentée ouvre les réglages. Déplie **Affichage** pour gérer les quatre filtres. Le compteur indique combien sont actifs.
 
 [Guide et réglages](plugins/autoquest/README.md) · [Historique du plugin](plugins/autoquest/CHANGELOG.md) · [Télécharger AutoQuest seul](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/AutoQuest.plugin.js)
 
@@ -56,9 +56,9 @@ La roue dentée de la bannière ouvre les réglages d’AutoQuest.
 
 ## Mises à jour d’AutoQuest
 
-Dans les réglages d’AutoQuest, clique sur **Vérifier les mises à jour**. La vérification automatique est activée par défaut au démarrage puis toutes les six heures. Si une version plus récente est disponible, choisis **Mettre à jour** dans la notification ou **Installer** dans les réglages quand tu es prêt.
+Dans la bannière **Quêtes**, clique sur les flèches circulaires à côté des réglages. Si une mise à jour est disponible, le bouton devient vert et permet de l’installer. La commande **Vérifier les mises à jour** reste accessible dans les réglages. La vérification automatique est activée par défaut au démarrage puis toutes les six heures. Si une version plus récente est disponible, choisis **Mettre à jour** dans la notification ou **Installer** dans les réglages quand tu es prêt.
 
-Le plugin vérifie l’empreinte SHA-256 du fichier publié sur GitHub puis conserve la version précédente dans `AutoQuest.plugin.js.bak`. Recharge Discord si la nouvelle version n’apparaît pas. Cette commande met à jour uniquement AutoQuest. La première installation de la version 1.25.0 se fait via Sparkle ou le téléchargement du plugin.
+Le plugin vérifie l’empreinte SHA-256 du fichier publié sur GitHub puis conserve la version précédente dans `AutoQuest.plugin.js.bak`. Recharge Discord si la nouvelle version n’apparaît pas. Cette commande met à jour uniquement AutoQuest.
 
 ## Compatibilité
 

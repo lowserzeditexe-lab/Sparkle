@@ -3,7 +3,10 @@ const React=require("react");
 let saved={maxConcurrent:4,questOrder:"claim"},writes=0,starts=0,stops=0,pumps=0;
 global.BdApi={React:{...React,useEffect:()=>{},useReducer:()=>[0,()=>{}]},Data:{load:()=>saved,save:(_,key,v)=>{assert.equal(key,"settings");saved={...v};writes++}}};
 const p=new Plugin();p.getLocale=()=>"fr";p.startAutoComplete=()=>starts++;p.stopAutoComplete=()=>stops++;p._pump=()=>pumps++;
-const render=()=>p.getSettingsPanel().type().props.children[2].props.children;
+const grouped=()=>p.getSettingsPanel().type().props.children[2].props.children;
+const group=grouped().find(r=>r.type==="details");
+assert.equal(group.props.children[1].props.children.length,4);
+const render=()=>grouped().flatMap(r=>r.type==="details"?r.props.children[1].props.children:[r]);
 const rows=render(),field=id=>rows.find(r=>r.key===id).props.children[1];
 assert.equal(rows.length,9);
 for(const [id,value,count] of [["maxConcurrent",4,10],["questOrder","claim",3]]){

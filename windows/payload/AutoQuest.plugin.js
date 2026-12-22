@@ -2,7 +2,7 @@
  * @name AutoQuest
  * @author 999none
  * @description AutoQuest integration for BDVencord with an embedded Rust/WebAssembly core. Based on aamiaa’s quest script.
- * @version 1.25.0
+ * @version 1.25.1
  */
 
 module.exports = (() => {
@@ -11,7 +11,7 @@ module.exports = (() => {
      * ================================================================ */
     const META = {
         name: "AutoQuest",
-        version: "1.25.0",
+        version: "1.25.1",
         description: "Automatically completes Discord quests (aligned with aamiaa gist rev de novembre 2025, video-progress sleep-first pattern).",
         github: "https://github.com/lowserzeditexe-lab/Sparkle",
         updateCheckUrl: "https://api.github.com/repos/lowserzeditexe-lab/Sparkle/releases/latest"
@@ -539,15 +539,19 @@ canvas.aq-contours{position:absolute;inset:0;width:100%;height:100%;z-index:-1;p
 .aq-summary>div+div{border-top:1px solid #ffffff12}
 .aq-summary b{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;color:#eee}
 .aq-summary .aq-tracker{font-size:16px;color:#eee;font-weight:600;padding-bottom:9px}
-.aq-tracker span{white-space:nowrap}
+.aq-summary .aq-tracker{gap:6px}
+.aq-tracker span{margin-right:auto;line-height:1.15}
+.aq-hero .aq-update.aq-ready{background:#1d3025;color:#b1ebc4;border-color:#487859}
+@keyframes aq-checking{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){.aq-update[aria-busy=true] svg{animation:aq-checking 1s linear infinite}}
 .aq-tracker span:before{content:"";display:inline-block;width:6px;height:6px;margin:0 9px 3px 0;border-radius:50%;background:#a5d6b3;box-shadow:0 0 9px #a5d6b350}
-.aq-hero .aq-gear,.aq-options header button{flex:none;padding:0;width:37px;height:37px;min-height:0}
+.aq-hero .aq-update,.aq-hero .aq-gear,.aq-options header button{flex:none;padding:0;width:37px;height:37px;min-height:0}
 .aq-note{position:absolute;z-index:6;left:4%;right:4%;bottom:3%;font-size:14px;color:#eee;background:#191919fa;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border:1px solid #444;border-radius:10px;max-height:24%;overflow:auto;overflow-wrap:anywhere}
 .aq-note button{min-height:28px;padding:0 8px}
 @container(max-width:770px){.aq-actions{flex-direction:column}.aq-main{gap:16px}.aq-actions button{justify-content:flex-start}}
 @container(max-width:590px){
  .aq-hero{flex-direction:column;justify-content:center;align-items:stretch;gap:20px;padding:22px 5cqw}
- .aq-brand{width:min(62cqw,252px)}.aq-main{align-items:stretch;gap:17px}
+ .aq-brand{width:min(62cqw,252px,calc(90cqw - 90px));min-height:37px;display:grid;align-items:center}.aq-main{align-items:stretch;gap:17px}
  .aq-actions button{min-height:39px;font-size:14px;justify-content:center}
  .aq-summary{display:flex;align-items:stretch;width:100%;padding:10px 0}
  .aq-summary>div:not(.aq-tracker){flex:1;flex-direction:column-reverse;gap:1px;text-align:center;justify-content:center;font-size:clamp(11px,3.4cqw,14px)}
@@ -607,6 +611,15 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .aq-options footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;position:relative}
 .aq-options footer .aq-update{min-height:32px;padding:5px 12px;font-size:13px;border-radius:8px}
 .aq-options footer .aq-update:disabled{opacity:.7;cursor:default}
+
+.aq-display,.aq-display+label{border-top:1px solid #2d2d2d}
+.aq-display summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 0;font-weight:550;cursor:pointer}
+.aq-display summary::-webkit-details-marker{display:none}
+.aq-display summary::after{content:"";flex:none;width:7px;height:7px;margin:0 6px 3px 0;border:solid #ccc;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+.aq-display[open] summary::after{transform:rotate(225deg);margin:4px 6px 0 0}
+.aq-filter-count{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#ddd;padding:3px 9px;background:#282828;border-radius:20px}
+.aq-visibility{background:#101010;border:1px solid #303030;border-radius:12px;margin-bottom:14px;padding:0 14px}
+.aq-visibility label{min-height:58px;font-size:15px;gap:12px}
 
 .aq-inline button{cursor:pointer;border:0;border-radius:8px;font:inherit;font-weight:600;line-height:18px;background:var(--brand-500,#5865f2);color:white}
 .aq-inline button:hover{filter:brightness(1.12)}
@@ -793,6 +806,7 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
             this.settings[id]=value;
             this.saveSettings();
             if (id==="autoUpdate") value ? this._scheduleUpdates(500) : this._clearUpdate();
+            if (id==="autoUpdate") this._updateViews.forEach(refresh=>refresh());
             if (!this._running) return;
             if(["hideXbox","hideUnsupported","hideClaimed"].includes(id) && this.observer)this._scanPage();
             if (id==="maxConcurrent") this._pump();
@@ -822,6 +836,16 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
                     options?h("select",{...props,value,className:id==="questOrder"?"aq-sort":undefined},options.map(o=>h("option",{key:o.value,value:o.value},o.label))):
                     h("input",{...props,type:"checkbox",role:"switch",checked:!!value}));
             });
+            const visibility=fields.filter(row=>row.key.startsWith("hide"));
+            const rows=fields.filter(row=>!row.key.startsWith("hide"));
+            const enabled=visibility.filter(row=>this.settings[row.key]).length;
+            rows.splice(rows.findIndex(row=>row.key==="questOrder")+1,0,
+                h("details",{key:"display",className:"aq-display"},
+                    h("summary",null,
+                        h("span",null,fr?"Affichage":"Display",
+                            h("small",null,fr?"Publicités, Xbox, quêtes non prises en charge ou récupérées":"Ads, Xbox, unsupported and claimed quests")),
+                        h("span",{className:"aq-filter-count"},enabled+" / "+visibility.length)),
+                    h("div",{className:"aq-visibility"},visibility)));
             return h("div",{className:"aq-options"+(close?"":" aq-bd")},
                 h(Contours),
                 h("header",null,
@@ -831,14 +855,29 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
                         h("div",null,h("strong",null,"AutoQuest"),close&&h("small",null,fr?"Réglages":"Settings"))),
                     close&&h("button",{autoFocus:true,"aria-label":fr?"Fermer":"Close",onClick:close},
                         h("svg",{viewBox:"0 0 24 24","aria-hidden":true},h("path",{d:"M5 5l14 14M19 5L5 19",stroke:"currentColor",strokeWidth:1.75,strokeLinecap:"round"})))),
-                h("div",{className:"aq-fields"},fields),
+                h("div",{className:"aq-fields"},rows),
                 h("footer",null,
                     h("span",null,"AutoQuest "+(this._updated||META.version)+" · "+engine),
-                    h("button",{type:"button",className:"aq-update",disabled:!!(this._updateTask||this._updated),
-                        onClick:()=>{if(this._candidate)this._installUpdate(this._candidate);else {this.checkForUpdates(true);bump()}}},
-                        this._updated?(fr?"Installée":"Installed"):this._updateTask?(fr?"Vérification…":"Checking…"):
-                        this._candidate?(fr?"Installer ":"Install ")+this._candidate.version:
-                        fr?"Vérifier les mises à jour":"Check for updates")));
+                    this._updateButton(fr)));
+        }
+
+        _updateButton(fr,icon) {
+            const h=BdApi.React.createElement;
+            const busy=!!this._updateTask;
+            const available=this._candidate && !busy;
+            const label=this._updated?(fr?"Mise à jour installée":"Update installed"):
+                busy?(fr?"Vérification…":"Checking…"):
+                available?(fr?"Installer AutoQuest ":"Install AutoQuest ")+this._candidate.version:
+                fr?"Vérifier les mises à jour":"Check for updates";
+            const symbol=this._updated?"M5 12l5 5L20 7":available?
+                "M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4":
+                "M20 5v5h-5M4 19v-5h5M20 10a8.2 8.2 0 0 0-15-2M4 14a8.2 8.2 0 0 0 15 2";
+            return h("button",{type:"button",className:"aq-update"+(available?" aq-ready":""),
+                title:label,"aria-label":label,"aria-busy":busy,disabled:busy||!!this._updated,
+                onClick:()=>{
+                    if(this._candidate)this._installUpdate(this._candidate);
+                    else this.checkForUpdates(true);
+                }},icon?icon(symbol):label);
         }
 
         /* ================================================================
@@ -2095,12 +2134,14 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
                     };
                     refresh();
 
+                    self._updateViews.add(bump);
                     self._refreshPage = refresh;
                     const iv = setInterval(refresh, 5000);
                     self.modules.QuestsStore?.addChangeListener?.(refresh);
                     return () => {
                         clearInterval(iv);
                         self.modules.QuestsStore?.removeChangeListener?.(refresh);
+                        self._updateViews.delete(bump);
                         self._refreshPage = self._forceUpdate = null;
                     };
                 }, []);
@@ -2137,6 +2178,7 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
                                     icon("M3 8h18v5H3zM5 13v8h14v-8M12 8v13M12 8C1 8 6 -4 12 8C18 -4 23 8 12 8"),self._claiming.size ? self.t("claiming") : label))),
                         h("div",{className:"aq-summary","aria-live":"polite"},
                             h("div",{className:"aq-tracker"},h("span",null,fr?"Suivi des quêtes":"Quest activity"),
+                                self._updateButton(fr,icon),
                                 h("button",{className:"aq-gear","aria-haspopup":"dialog",title:hint,"aria-label":hint,onClick:e=>self._showSettings(e.currentTarget)},
                                     icon("M9 3l.6-1h4.8l.6 2 2 1 2-.45 2.4 4.1-1.6 1.7v3.3l1.6 1.7-2.4 4.1-2-.45-2 1-.6 2H9.6L9 20l-2-1-2 .45-2.4-4.1 1.6-1.7v-3.3L2.6 8.65 5 4.55 7 5l2-1Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"))),
                             metric(fr?"En cours":"Running",active),
@@ -2882,6 +2924,7 @@ a[data-aq-nav]:focus-visible{outline:2px solid #fff;outline-offset:1px}
             const valid=()=>epoch===this._updateEpoch && (manual || (this._running && this.settings.autoUpdate));
             if (!valid()) return;
             const task=this._updateTask ??= this._fetchCandidate();
+            this._updateViews.forEach(refresh=>refresh());
             try {
                 const next=await task;
                 if (!valid()) return;

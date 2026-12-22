@@ -24,6 +24,8 @@ La version distribuée embarque le moteur Rust/WebAssembly. Aucun outil de compi
 
 ## Réglages
 
+Déplie **Affichage** pour retrouver les quatre options de masquage. Le compteur indique combien sont actives.
+
 | Option | Effet |
 | :--- | :--- |
 | Lancement automatique | Accepte et lance les quêtes compatibles en arrière-plan. |
@@ -37,6 +39,8 @@ La version distribuée embarque le moteur Rust/WebAssembly. Aucun outil de compi
 | Vérification automatique | Recherche les mises à jour au démarrage et toutes les six heures. L’installation se fait après ton clic. |
 
 ## Mises à jour
+
+Depuis la version 1.25.1, le bouton à gauche de la roue dentée vérifie les mises à jour. Quand il devient vert, clique dessus pour installer la version proposée.
 
 À partir de la version 1.25.0, **Vérifier les mises à jour** fonctionne même si la vérification automatique est désactivée. AutoQuest consulte la dernière release stable de Sparkle et compare la version inscrite dans le fichier du plugin. Les deux numéros de version sont indépendants.
 

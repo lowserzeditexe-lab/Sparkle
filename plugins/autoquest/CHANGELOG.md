@@ -1,5 +1,10 @@
 # Versions
 
+## 1.25.1
+
+- Vérification et installation des mises à jour depuis la bannière Quêtes.
+- Les quatre filtres sont regroupés sous Affichage, avec un compteur des filtres actifs.
+
 ## 1.25.0
 
 - Vérification automatique et manuelle depuis les releases Sparkle.
