@@ -3,6 +3,7 @@ const fs=require("fs"),path=require("path"),{execFileSync}=require("child_proces
 let io;try{io=require("original-fs")}catch{io=fs}
 const {writeAppAsar,readPluginMeta}=require("./installer");
 const packages=require("./packages");
+const {updateClient,processState}=require("./recovery");
 const join=path.join, plugin="AutoQuest.plugin.js",editions=["Discord","DiscordPTB","DiscordCanary","DiscordDevelopment"];
 const data=()=>process.env.APPDATA,local=()=>process.env.LOCALAPPDATA;
 const file=p=>io.statSync(p,{throwIfNoEntry:false})?.isFile()===true;
@@ -225,7 +226,15 @@ async function change(opts,payload,onProgress,remove=false,check=closed){
  if(!c.installed||c.kind==="yapfast")throw Error("Client incompatible.");
  if(!remove&&!["BDVencord","BetterDiscord"].includes(engine))throw Error("Moteur non pris en charge.");
  if(c.engine==="BetterDiscord"&&(remove||engine!=="BetterDiscord"))throw Error("Utilise l’assistant BetterDiscord pour le désinstaller.");
- check(c);
+ if(!remove&&c.kind==="discord"&&engine===c.engine&&check===closed&&(!opts.installPlugin||c.pluginVersion)){
+  return updateClient(c,()=>apply(c,engine,opts,payload,d=>onProgress?.({...d,pct:Math.min(96,d.pct)}),false,async client=>{
+   if(await processState(client)!=="closed")throw Error("Discord est déjà relancé. Ferme-le et réessaie.");
+  }),onProgress);
+ }
+ return apply(c,engine,opts,payload,onProgress,remove,check);
+}
+async function apply(c,engine,opts,payload,onProgress,remove,check){
+ await check(c);
  const update=(pct,label)=>onProgress?.({pct,label});
  if(!remove&&engine==="BetterDiscord")return betterDiscord(c,opts,payload,update,check);
  if(!remove&&c.engine==="BDVencord"&&opts.installPlugin){
@@ -234,7 +243,7 @@ async function change(opts,payload,onProgress,remove=false,check=closed){
  }
  update(5,"Vérification de "+c.flavor);
  const files=remove?null:await packages.engine(engine,c.kind==="vesktop",update);
- check(c);
+ await check(c);
  const folder=remove?null:join(c.profile,"Sparkle",c.flavor,engine);
  update(80,"Configuration de "+c.flavor);
  transaction(write=>{

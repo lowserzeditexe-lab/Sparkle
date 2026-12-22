@@ -35,6 +35,7 @@ function choose(){
  $("hint").textContent=remove?"Les profils et les plugins seront conservés.":external?"Choisis Discord ou Vesktop pour installer AutoQuest.":
   blocked?c.engine==="BetterDiscord"?"Désinstalle BetterDiscord avec son assistant officiel, puis actualise Sparkle.":"Restaure Discord avec Désinstaller avant de passer à BetterDiscord.":
   better&&!same?"Ferme Discord. Sparkle ouvrira l’assistant officiel. Choisis "+label(c)+" puis ferme l’assistant.":
+  same&&(!keep||c.pluginVersion)&&c.kind==="discord"?"Sparkle fermera puis relancera "+label(c)+" s’il est ouvert. Les appels seront coupés.":
   "Quitte complètement "+label(c)+" avant de continuer."+(c.kind==="discord"&&$("plugin").checked?" Les éditions de Discord partagent le dossier des plugins.":"");
  $("install").textContent=remove?"Continuer":external||blocked?"Indisponible":better&&!same?"Ouvrir l’assistant":same&&(!keep||c.pluginVersion)?"Mettre à jour":"Installer";
  $("location").textContent=c.exe;$("location").title=c.exe;

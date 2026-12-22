@@ -42,7 +42,9 @@ La roue dentée de la bannière ouvre les réglages d’AutoQuest.
 
 ## Installation
 
-1. Télécharge [Sparkle - Installer.exe](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle.-.Installer.exe) et quitte complètement ton client depuis la zone de notification Windows.
+**Mise à jour avec Sparkle** · Si Discord est ouvert, **Mettre à jour** le ferme puis le relance automatiquement. Les appels et les diffusions en cours seront coupés. Si Discord reste en arrière-plan, Sparkle termine les processus de cette installation après trois secondes. Si Discord était fermé, il reste fermé.
+
+1. Télécharge [Sparkle - Installer.exe](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle.-.Installer.exe) et, pour une première installation, quitte ton client depuis la zone de notification Windows.
 2. Ouvre Sparkle, clique sur **Installer** et vérifie le chemin du client. Pour une installation portable, utilise **Localiser un client…** et sélectionne son fichier `.exe`.
 3. Choisis **BDVencord** ou **BetterDiscord** et coche **AutoQuest**. Pour une première installation de BetterDiscord, sélectionne le même client dans [l’assistant officiel](https://github.com/BetterDiscord/Installer), puis ferme l’assistant. Sparkle vérifie la présence de BetterDiscord avant de copier le plugin.
 4. Relance le client. Vérifie que le plugin est actif dans **BD Plugins** ou **BetterDiscord → Plugins**, puis ouvre **Quêtes**.

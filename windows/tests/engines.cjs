@@ -40,7 +40,7 @@ pk.engine=async(name,desktop)=>desktop?{"vencordDesktopMain.js":name,"vencordDes
  await assert.rejects(run("Discord","BetterDiscord",true),/non détecté/);
  assert(!fs.existsSync(bd+"/plugins/AutoQuest.plugin.js"));
  pk.installBetterDiscord=async before=>{
-  before();
+  await before();
   fs.renameSync(active,d+"/resources/betterdiscord.app.asar");
   write(d+"/resources/app/index.js","betterdiscord.asar");
   write(bd+"/data/betterdiscord.asar");

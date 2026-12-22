@@ -1,6 +1,7 @@
 Sparkle 1.2.3  /  AutoQuest 1.24.1
 
-Quitte le client depuis la zone de notification. Ouvre Sparkle, clique sur
+Première installation : quitte le client depuis la zone de notification.
+Mettre à jour ferme puis relance Discord s’il est ouvert. Les appels seront coupés. Ouvre Sparkle, clique sur
 Installer, sélectionne le client et coche AutoQuest.
 
 Discord : BDVencord ou BetterDiscord. Pour BetterDiscord, sélectionne le
