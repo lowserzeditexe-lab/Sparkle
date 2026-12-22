@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="docs/sparkle.svg" width="104" height="104" alt="Logo Sparkle">
-
-# Sparkle
+<img src="docs/banner.png" width="100%" alt="Sparkle">
 
 **Installe AutoQuest sur Discord ou Vesktop depuis une seule fenêtre.**
 
