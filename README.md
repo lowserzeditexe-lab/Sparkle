@@ -15,7 +15,7 @@
 
 Sparkle réunit des plugins qui ajoutent des fonctions directement aux écrans de Discord. Le premier, **AutoQuest**, transforme la page Quêtes en tableau de suivi. Tu y retrouves les objectifs en cours, les quêtes en attente et les récompenses disponibles.
 
-**Aujourd’hui**, [Sparkle Installer 1.2.5](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) détecte ton client Windows et installe AutoQuest 1.26.1 avec BDVencord ou BetterDiscord. Si le moteur sélectionné est déjà présent, laisse AutoQuest coché pour mettre à jour le plugin seul. Tu peux aussi installer AutoQuest manuellement.
+**Aujourd’hui**, [Sparkle Installer 1.2.6](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) détecte ton client Windows et installe AutoQuest 1.27.0 avec BDVencord ou BetterDiscord. Si le moteur sélectionné est déjà présent, laisse AutoQuest coché pour mettre à jour le plugin seul. Tu peux aussi installer AutoQuest manuellement.
 
 <p align="center">
   <img src="docs/home.png" width="48%" alt="Clients détectés par Sparkle Installer">
@@ -46,7 +46,7 @@ Clique sur l’étoile ✦ de la barre d’outils pour ouvrir le compagnon depui
 
 Sur la page Quêtes, la bannière remplace le compagnon. Dans **Animations**, active **Curseur** pour faire réagir les lignes au passage de la souris et au clic, ou **Animé** pour les faire bouger en continu. Les deux options sont indépendantes.
 
-Dans les réglages, choisis **Obsidienne**, **Améthyste** ou **Écarlate**. Le thème s’applique immédiatement à la bannière, au compagnon et aux réglages. Désactive **Compagnon AutoQuest** pour masquer l’étoile.
+Dans **Réglages → Thèmes**, choisis une ou plusieurs couleurs parmi **Lapis-lazuli**, **Améthyste**, **Écarlate** et **Obsidienne**. Avec plusieurs couleurs, active **Fondu** et choisis le mode uniforme ou l’une des huit directions. La bannière, les réglages et le compagnon, y compris son étoile, changent de couleur ensemble. Désactive **Compagnon AutoQuest** pour masquer l’étoile.
 
 <p align="center"><img src="docs/amethyst.png" width="43%" alt="Compagnon Améthyste">　<img src="docs/scarlet.png" width="43%" alt="Compagnon Écarlate"></p>
 

@@ -1,4 +1,4 @@
-Sparkle 1.2.5  /  AutoQuest 1.26.1
+Sparkle 1.2.6  /  AutoQuest 1.27.0
 
 Première installation : quitte le client depuis la zone de notification.
 Mettre à jour ferme puis relance Discord s’il est ouvert. Les appels seront coupés. Ouvre Sparkle, clique sur

@@ -2,7 +2,7 @@
  * @name AutoQuest
  * @author 999none
  * @description AutoQuest integration for BDVencord with an embedded Rust/WebAssembly core. Based on aamiaa’s quest script.
- * @version 1.26.1
+ * @version 1.27.0
  */
 
 module.exports = (() => {
@@ -11,7 +11,7 @@ module.exports = (() => {
      * ================================================================ */
     const META = {
         name: "AutoQuest",
-        version: "1.26.1",
+        version: "1.27.0",
         description: "Automatically completes Discord quests (aligned with aamiaa gist rev de novembre 2025, video-progress sleep-first pattern).",
         github: "https://github.com/lowserzeditexe-lab/Sparkle",
         updateCheckUrl: "https://api.github.com/repos/lowserzeditexe-lab/Sparkle/releases/latest"
@@ -20,7 +20,7 @@ module.exports = (() => {
 
 
     const DEFAULT_SETTINGS = {
-        theme: "obsidian",
+        theme: "obsidian", colors: ["obsidian"], fade: true, directional: true, direction: 90, duration: 2,
         cursor: true,
         animated: true,
         companion: true,
@@ -371,7 +371,142 @@ module.exports = (() => {
     /* ================================================================
      *  Sparkle UI
      * ================================================================ */
-    function mountContours(canvas){
+    const palettes={
+ lapis:["Lapis-lazuli","Lapis lazuli","#508eff","#1559e5e0","#1244b6dc","#05153e","#092870","#040d2b","#156be5","#203db9","#09276a","#061945","#041333","#80baff"],
+ amethyst:["Améthyste","Amethyst","#9981ff","#7138daaa","#4643c4aa","#11113b","#1e1149","#130f32","#5865f2","#8353ee","#161454","#190d45","#100d2b","#b4adff"],
+ scarlet:["Écarlate","Scarlet","#ff6255","#e42112aa","#be2112aa","#270909","#430909","#1b090b","#ec301c","#c81014","#490e0a","#2d0b0c","#210708","#ff8067"],
+ obsidian:["Obsidienne","Obsidian","#9899a6","transparent","transparent","#101010","#101010","#101010","#242424","#242424","#191919","#191919","#151515","#525252"]
+};
+const companionColors={
+ lapis:["#508eff","#071e54"],amethyst:["#ad96ff","#1b1245"],
+ scarlet:["#ff6951","#400e0b"],obsidian:["#d0d0da","#19191c"]
+};
+function paletteVars(key){
+ const [star,tile]=companionColors[key];
+ const [,,,a,b,c,d,e,j,k,g,h,n,l]=palettes[key];
+ return {
+  bg:"radial-gradient(ellipse 52% 118% at 63% 113%,"+a+",transparent 83%),radial-gradient(ellipse 50% 130% at 10% -19%,"+b+",transparent 80%),linear-gradient(118deg,"+c+" 4%,"+d+" 56%,"+e+")",
+  run:"linear-gradient(112deg,"+j+","+k+")",secondary:"linear-gradient(110deg,"+g+","+h+")",panel:n,line:l,accent:j,star,tile
+ };
+}
+// Discord may replace the root style attribute. Keep the palette in the plugin stylesheet.
+function paletteCSS(){
+ const rules=[];
+ for(const key of Object.keys(palettes)){
+  for(const [attr,prefix] of [["theme","from"],["next","to"]]){
+   const vars=Object.entries(paletteVars(key)).map(([prop,v])=>"--aq-"+prefix+"-"+prop+":"+v).join(";");
+   rules.push("html[data-aq-"+attr+"="+key+"]{"+vars+"}");
+  }
+ }
+ for(let a=0;a<360;a+=45)rules.push('html[data-aq-angle="'+a+'"]{--aq-angle:'+a+'deg}');
+ return rules.join("\n");
+}
+function validFadeField(key,value){
+ if(key==="direction")return Number.isInteger(value)&&value>=0&&value<360&&value%45===0;
+ if(key==="duration")return Number.isInteger(value*2)&&typeof value==="number"&&value>=.5&&value<=6;
+ return typeof value==="boolean";
+}
+function validColors(list){
+ return [...new Set(Array.isArray(list)?list.filter(k=>typeof k==="string"&&Object.hasOwn(palettes,k)):[])];
+}
+function themePicker(h,fr,s,change){
+ const text=(a,b)=>fr?a:b;
+ const selected=s.colors,active=selected.length>1;
+ const directions=fr?["Haut","Haut droite","Droite","Bas droite","Bas","Bas gauche","Gauche","Haut gauche"]:
+ ["Up","Up right","Right","Down right","Down","Down left","Left","Up left"];
+ function button(key,label,pressed,click,extra={}){
+  return h("button",{key,type:"button","aria-pressed":pressed,onClick:click,...extra},label);
+ }
+ return h("details",{key:"theme",className:"aq-display aq-themes"},
+  h("summary",null,h("span",null,text("Thèmes","Themes"),h("small",null,selected.map(k=>palettes[k][fr?0:1]).join(" · "))),
+   h("span",{className:"aq-filter-count"},selected.length+" / 4")),
+  h("div",{className:"aq-visibility aq-palette"},
+   h("b",null,text("Couleurs","Colors")),
+   h("div",{className:"aq-colors"},Object.entries(palettes).map(([id,p])=>{
+    const checked=selected.includes(id);
+    return button(id,p[fr?0:1],checked,()=>change("colors",checked?selected.filter(k=>k!==id):[...selected,id]),
+     {"data-aq-color":id,style:{"--sw":p[2]},disabled:checked&&!active});
+   })),
+   h("label",null,h("span",null,text("Fondu","Fade"),!active&&h("small",null,text("Sélectionne au moins deux couleurs.","Select at least two colors."))),
+    h("input",{type:"checkbox",role:"switch","data-aq-field":"fade",checked:active&&s.fade,disabled:!active,onChange:e=>change("fade",e.currentTarget.checked)})),
+   active&&s.fade&&h("div",null,
+    h("div",{className:"aq-modes"},[text("Uniforme","Uniform"),text("Directionnel","Directional")].map((name,i)=>
+     button(name,name,s.directional===!!i,()=>change("directional",!!i)))),
+    s.directional&&h("div",null,
+     h("div",{className:"aq-legend"},"Direction",h("span",null,directions[s.direction/45])),
+     h("div",{className:"aq-arrows"},directions.map((label,i)=>button(i,
+      h("svg",{viewBox:"0 0 24 24",style:{transform:"rotate("+i*45+"deg)"},"aria-hidden":true},h("path",{d:"M12 20V4m-7 7 7-7 7 7",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"})),
+      s.direction===i*45,()=>change("direction",i*45),{title:label,"aria-label":label})))),
+    h("div",{className:"aq-legend"},text("Durée","Duration"),h("span",null,s.duration.toLocaleString(fr?"fr":"en")+" s")),
+    h("input",{type:"range","aria-label":text("Durée du fondu","Fade duration"),min:.5,max:6,step:.5,value:s.duration,onChange:e=>change("duration",Number(e.currentTarget.value))}))));
+}
+
+// Project each surface onto the same axis so the wave reaches the buttons at the right time.
+function projectFade(root,angle){
+ const rad=angle*Math.PI/180,x=Math.sin(rad),y=-Math.cos(rad);
+ function bounds(el){
+  const r=el.getBoundingClientRect();
+  const length=Math.abs(x)*r.width+Math.abs(y)*r.height;
+  return {start:x*(r.left+r.width/2)+y*(r.top+r.height/2)-length/2,length:Math.max(1,length)};
+ }
+ const box=bounds(root);
+ return [root,...root.querySelectorAll(".aq-actions button,.aq-summary,.aq-fields,footer .aq-update")].map(el=>{
+  const b=bounds(el);
+  return {el,offset:(b.start-box.start)/b.length,scale:box.length/b.length};
+ });
+}
+function cycleThemes(settings,html){
+ const {colors,duration,directional,direction}=settings;
+ const period=duration*1000+1000,epoch=performance.now();
+ let timer,frame,parts=[],last=0;
+ function clear(){
+  for(const {el} of parts)for(const prop of ["--aq-front","--aq-back","--aq-blend"])el.style.removeProperty(prop);
+  parts=[];last=0;
+ }
+ function paint(){
+  const time=performance.now()-epoch,phase=time%period,index=Math.floor(time/period)%colors.length;
+  const from=colors[index],to=colors[(index+1)%colors.length];
+  if(html.dataset.aqTheme!==from)html.dataset.aqTheme=from;
+  if(html.dataset.aqNext!==to){
+   clear();
+   html.dataset.aqNext=to;
+  }
+  if(phase<1000){
+   timer=setTimeout(paint,1001-phase);
+   return;
+  }
+  if(!last||time-last>200){
+   clear();last=time;
+   for(const root of document.querySelectorAll(".aq-hero,.aq-options,a[data-aq-nav],button.aq-companion-toggle"))
+    if(root.getClientRects().length)parts.push(...projectFade(root,direction));
+  }
+  const u=(1-Math.cos(Math.PI*(phase-1000)/(period-1000)))/2;
+  for(const {el,offset,scale} of parts){
+   const end=directional?(u*155*scale-offset*100):u*100;
+   // Mask stops can extend beyond the element. Color weights must stay within 0–100%.
+   const blend=directional?(end-50)*100/(55*scale):end;
+   el.style.setProperty("--aq-blend",Math.min(100,Math.max(0,blend)).toFixed(2)+"%");
+   el.style.setProperty("--aq-front",end.toFixed(2)+"%");
+   el.style.setProperty("--aq-back",(end-55*scale).toFixed(2)+"%");
+  }
+  frame=window.requestAnimationFrame(paint);
+ }
+ function visibility(){
+  clearTimeout(timer);window.cancelAnimationFrame(frame);
+  if(!document.hidden)paint();
+ }
+ html.dataset.aqAngle=String(direction);
+ html.dataset.aqFade=directional?"directional":"uniform";
+ document.addEventListener("visibilitychange",visibility);
+ paint();
+ return ()=>{
+  document.removeEventListener("visibilitychange",visibility);
+  clearTimeout(timer);window.cancelAnimationFrame(frame);clear();
+  delete html.dataset.aqFade;delete html.dataset.aqNext;
+  delete html.dataset.aqAngle;
+ };
+}
+function mountContours(canvas){
  if(typeof ResizeObserver==="undefined"||typeof matchMedia==="undefined")return;
  const host=canvas.parentElement,ctx=canvas.getContext("2d");
  if(!ctx)return;
@@ -382,11 +517,11 @@ module.exports = (() => {
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
  let cursor=false,animated=false,tint="255,255,255";
  function preferences(){
-  const {aqCursor,aqAnimated,aqTheme}=document.documentElement.dataset;
+  const {aqCursor,aqAnimated,aqTheme,aqFade}=document.documentElement.dataset;
   cursor=aqCursor===undefined?!reduced.matches:aqCursor==="true";
   animated=aqAnimated===undefined?!reduced.matches:aqAnimated==="true";
-  tint=aqTheme==="amethyst"?"192,160,255":aqTheme==="scarlet"?"255,115,82":"255,255,255";
-  mouse.inside=false;mouse.amount=0;rings.length=0;
+  tint=aqFade?"210,220,255":aqTheme==="lapis"?"93,164,255":aqTheme==="amethyst"?"192,160,255":aqTheme==="scarlet"?"255,115,82":"255,255,255";
+  if(!cursor){mouse.inside=false;mouse.amount=0;rings.length=0;}
   restart();
  }
  const mouse={x:0,y:0,tx:0,ty:0,amount:0,inside:false};
@@ -512,8 +647,11 @@ module.exports = (() => {
  listen(window,"blur",leave);
  listen(document,"visibilitychange",()=>{leave();restart()});
  listen(reduced,"change",preferences);
- const prefs=new MutationObserver(preferences);
- prefs.observe(document.documentElement,{attributes:true,attributeFilter:["data-aq-cursor","data-aq-animated","data-aq-theme"]});
+ const prefs=new MutationObserver(records=>{
+  if(document.documentElement.dataset.aqFade&&records.every(r=>r.attributeName==="data-aq-theme"))return;
+  preferences();
+ });
+ prefs.observe(document.documentElement,{attributes:true,attributeFilter:["data-aq-cursor","data-aq-animated","data-aq-theme","data-aq-fade"]});
  preferences();
  const size=new ResizeObserver(()=>{if(!disposed)resize()});
  size.observe(host);
@@ -569,7 +707,7 @@ canvas.aq-contours{position:absolute;inset:0;width:100%;height:100%;z-index:-1;p
 }
 .aq-actions .aq-run{background:#242424;color:#fff;border-color:#525252}
 .aq-hero button:enabled:hover,.aq-options button:hover,.aq-options select:hover{border-color:#777;color:white;background-color:#272727}
-[data-aq-cursor=true] :is(.aq-hero button:enabled:hover,.aq-options button:hover){background-image:radial-gradient(120px circle at var(--aq-x,50%) var(--aq-y,50%),#ffffff17,transparent)}
+[data-aq-cursor=true] :is(.aq-hero button:enabled:hover,.aq-options button:hover):not(.aq-actions button,.aq-options footer .aq-update,.aq-palette button){background-image:radial-gradient(120px circle at var(--aq-x,50%) var(--aq-y,50%),#ffffff17,transparent)}
 .aq-hero button:disabled{opacity:.59;cursor:default}
 .aq-hero button:focus-visible,.aq-options :focus-visible{outline:2px solid #fff;outline-offset:3px}
 .aq-hero button svg,.aq-options button svg{width:18px;height:18px;flex:none}
@@ -741,7 +879,118 @@ html[data-aq-theme="scarlet"] {
  .aq-inline .aq-btn-primary,.aq-inline .aq-btn-claim{background:#df2418!important;color:white!important;border-color:#ff6951!important}
  .aq-inline .aq-btn-wait{background:linear-gradient(90deg,#df2418 var(--aq-progress,0%),#400e0b var(--aq-progress,0%))!important}
 }
+html[data-aq-theme="lapis"] {
+.aq-hero,.aq-options{
+ background:radial-gradient(ellipse 52% 118% at 63% 113%,#1559e5e0,transparent 83%),radial-gradient(ellipse 50% 130% at 10% -19%,#1244b6dc,transparent 80%),linear-gradient(118deg,#05153e 4%,#092870 56%,#040d2b);
+ border-color:#689ffe88;box-shadow:inset 0 1px #ffffff12;
+}
+.aq-hero .aq-contours,.aq-options .aq-contours{opacity:.92;filter:drop-shadow(0 0 6px #488dff55)}
+.aq-brand{color:white;filter:drop-shadow(0 2px 17px #508eff33)}
+.aq-actions button{background:linear-gradient(110deg,#09276a,#061945);border:1.5px solid #9bc6ffb5;color:#fff;border-radius:999px;padding:0 20px;font-weight:600;min-height:48px}
+.aq-actions .aq-run,.aq-options footer .aq-update{background:linear-gradient(112deg,#156be5,#203db9);border-color:#80baff;color:white;box-shadow:0 4px 22px #1451ff55}
+.aq-summary{background:#041333d9;border:1px solid #8dbbff52;box-shadow:inset 0 1px #ffffff0f,0 12px 30px #030f3240}
+.aq-summary>div{color:#cfe5ff}.aq-summary b,.aq-summary .aq-tracker{color:#fff}
+.aq-summary>div+div{border-color:#a2ceff26}
+.aq-tracker span:before{background:#80baff;box-shadow:0 0 11px #458fff}
+.aq-hero .aq-gear,.aq-hero .aq-update,.aq-options header button{background:#568aff17;border-color:#97caff45;color:#dcecff;border-radius:50%}
+.aq-options{background:radial-gradient(ellipse at 11% -19%,#1648b5 0%,transparent 42%),radial-gradient(ellipse at 92% 112%,#0d389a,transparent 44%),#05153e}
+.aq-options .aq-star{color:#dcecff;filter:drop-shadow(0 0 10px #5093ff)}
+.aq-options strong,.aq-fields,.aq-options header{color:#fff9f6}
+.aq-options small,.aq-options footer{color:#b4c9f1}
+.aq-fields{background:#061637ca;border-color:#7fb1ff3b;scrollbar-color:#416baa transparent}
+.aq-display,.aq-display+label,.aq-options label+label{border-color:#89bcff22}
+.aq-options select,.aq-filter-count{background:#0c2565;border-color:#3668b2;color:#e0eeff}
+.aq-options input[type=checkbox]{background:#2c4779}
+.aq-options input[type=checkbox]:checked{background:linear-gradient(115deg,#156be5,#378aff)}
+.aq-options input[type=checkbox]:checked::before,.aq-options input[type=checkbox]::before{background:#fff}
+.aq-visibility{background:#061d4a;border-color:#28519c}
+.aq-options footer .aq-update{border-radius:24px;padding:7px 16px}
+.aq-options footer{min-height:60px}
+.aq-display summary::after{border-color:#c3daff}
+@container(max-width:590px){.aq-actions button{min-height:42px}}
 
+ button.aq-companion-toggle{color:#508eff}
+ button.aq-companion-toggle.aq-floating,button.aq-companion-toggle[aria-expanded=true]{background:#071e54;box-shadow:inset 0 0 0 1px #508eff66}
+ a[data-aq-nav],a[data-aq-nav][data-aq-current]{background:linear-gradient(110deg,#071e54,#1559e5aa)!important}
+ .aq-inline .aq-btn-primary,.aq-inline .aq-btn-claim{background:#1559e5!important;color:white!important;border-color:#508eff!important}
+ .aq-inline .aq-btn-wait{background:linear-gradient(90deg,#1559e5 var(--aq-progress,0%),#071e54 var(--aq-progress,0%))!important}
+}
+
+/* Palette controls */
+.aq-options .aq-palette{padding:14px}
+.aq-palette :is(.aq-colors,.aq-modes,.aq-arrows){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0 15px}
+.aq-options .aq-palette button{--sw:#9981ff;background:#ffffff09;color:#ddd;border:1px solid #ffffff20;border-radius:10px;padding:7px 10px;min-height:36px;font-size:14px}
+.aq-options .aq-palette button[aria-pressed=true]{border-color:var(--sw);background:color-mix(in srgb,var(--sw) 18%,#101019);color:#fff}
+.aq-options .aq-palette button:hover{border-color:var(--sw)}
+.aq-options .aq-palette button:disabled{opacity:1;cursor:default}
+.aq-options .aq-colors button{justify-content:flex-start}
+.aq-colors button::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--sw)}
+.aq-colors button[aria-pressed=true]::after{content:"✓";margin-left:auto}
+.aq-options .aq-palette label{border-top:1px solid #ffffff18;min-height:48px}
+.aq-palette .aq-arrows{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.aq-options .aq-arrows button{padding:0}
+.aq-legend{display:flex;justify-content:space-between;font-size:14px}
+.aq-legend span{color:#d2d5ff}
+.aq-palette input[type=range]{width:100%;margin:12px 0 0;accent-color:#bebaff;cursor:pointer}
+@container(max-width:405px){.aq-palette .aq-arrows{grid-template-columns:repeat(4,1fr)}.aq-options .aq-colors button{gap:5px;font-size:13px;padding:6px}}
+@container(max-width:345px){.aq-palette :is(.aq-colors,.aq-modes){grid-template-columns:1fr}}
+
+/* The incoming layer shares the same geometry as the live controls. */
+html[data-aq-fade][data-aq-next]{
+ :is(.aq-hero,.aq-options,a[data-aq-nav]){--aq-base:var(--aq-from-bg);--aq-in:var(--aq-to-bg);--aq-front:0%;--aq-blend:0%;--aq-back:-55%;background:var(--aq-base,#101018)!important;box-shadow:inset 0 1px #ffffff12}
+ .aq-hero,.aq-options{border:1px solid color-mix(in srgb,var(--aq-to-line) var(--aq-blend),var(--aq-from-line));border-color:color-mix(in srgb,color-mix(in srgb,var(--aq-to-line) var(--aq-blend),var(--aq-from-line)) 44%,transparent)}
+ .aq-brand,.aq-options .aq-star{filter:none;color:white}
+ .aq-summary{box-shadow:inset 0 1px #ffffff0f,0 12px 30px #0002}
+ .aq-actions button{min-height:48px;padding:0 20px}
+ .aq-actions button,.aq-options footer .aq-update{isolation:isolate;position:relative;--aq-in:var(--aq-to-secondary);background:var(--aq-from-secondary,#151525)!important;border-radius:999px;border:1px solid #ffffff8c;box-shadow:none;color:white;font-weight:600;transition:none}
+ .aq-actions .aq-run,.aq-options footer .aq-update{--aq-in:var(--aq-to-run);background:var(--aq-from-run,#242438)!important;border-color:color-mix(in srgb,var(--aq-to-line) var(--aq-blend),var(--aq-from-line))}
+ .aq-actions button:enabled:hover,.aq-options footer .aq-update:enabled:hover{filter:brightness(1.13)}
+ :is(.aq-hero,.aq-options,a[data-aq-nav],.aq-actions button,.aq-options footer .aq-update)::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:var(--aq-in);opacity:var(--aq-front)
+ }
+ a[data-aq-nav]::before{z-index:0}
+ .aq-summary,.aq-fields{background:color-mix(in srgb,var(--aq-to-panel) var(--aq-blend),var(--aq-from-panel));border-color:#ffffff30}
+ .aq-summary>div,.aq-summary b{color:#fff}
+ .aq-tracker span:before{background:color-mix(in srgb,var(--aq-to-line) var(--aq-blend),var(--aq-from-line));box-shadow:none}
+ .aq-hero .aq-gear,.aq-hero .aq-update,.aq-options header button{border-radius:50%;background:#ffffff09;color:white;border-color:#ffffff30}
+ .aq-options .aq-visibility,.aq-options select,.aq-filter-count{background:#ffffff09;border-color:#ffffff28;color:white}
+ .aq-options input[type=checkbox]{background:#ffffff35}
+ .aq-options input[type=checkbox]:checked{background:color-mix(in srgb,var(--aq-to-accent) var(--aq-blend),var(--aq-from-accent))}
+ .aq-options input[type=checkbox]:checked::before{background:white}
+ .aq-options footer{min-height:60px}
+ .aq-options footer .aq-update{min-height:36px}
+ .aq-options footer .aq-update{padding:7px 16px}
+ .aq-hero .aq-contours,.aq-options .aq-contours{opacity:.92;filter:none}
+ @container(max-width:590px){.aq-actions button{min-height:42px}}
+}
+html[data-aq-fade="directional"][data-aq-next]{
+ :is(.aq-hero,.aq-options,a[data-aq-nav],.aq-actions button,.aq-options footer .aq-update)::before{
+  opacity:1;mask-image:linear-gradient(var(--aq-angle),black var(--aq-back),transparent var(--aq-front))
+ }
+ .aq-summary,.aq-fields{background:linear-gradient(var(--aq-angle),var(--aq-to-panel) var(--aq-back),var(--aq-from-panel) var(--aq-front))}
+}
+
+/* The two star layers share one hit target and the card's transition clock. */
+button.aq-companion-toggle>svg{grid-area:1/1}
+button.aq-companion-toggle>.aq-star-incoming{display:none}
+html[data-aq-fade][data-aq-next] button.aq-companion-toggle{
+ --aq-front:0%;--aq-back:-55%;--aq-blend:0%;
+ --aq-star-color:color-mix(in srgb,var(--aq-to-star) var(--aq-blend),var(--aq-from-star));
+ color:var(--aq-star-color);
+}
+html[data-aq-fade][data-aq-next] button.aq-companion-toggle:is(.aq-floating,[aria-expanded=true]){
+ background:color-mix(in srgb,var(--aq-to-tile) var(--aq-blend),var(--aq-from-tile));
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--aq-star-color) 40%,transparent);
+}
+html[data-aq-fade="directional"][data-aq-next] button.aq-companion-toggle{
+ color:var(--aq-from-star);
+}
+html[data-aq-fade="directional"][data-aq-next] button.aq-companion-toggle>.aq-star-incoming{
+ display:block;color:var(--aq-to-star);
+ mask-image:linear-gradient(var(--aq-angle),black var(--aq-back),transparent var(--aq-front));
+}
+
+${paletteCSS()}
 .aq-inline button{cursor:pointer;border:0;border-radius:8px;font:inherit;font-weight:600;line-height:18px;background:var(--brand-500,#5865f2);color:white}
 .aq-inline button:hover{filter:brightness(1.12)}
 .aq-inline{display:flex;flex:1 1 auto;min-width:0;align-items:stretch;position:relative;z-index:1;font-size:14px}
@@ -860,6 +1109,7 @@ html[data-aq-theme="scarlet"] {
             clearTimeout(this._scanTimer);
             this._closeSettings();
             this._removeCompanion();
+            this._stopFade?.();this._stopFade=null;
             if(typeof document!=="undefined"&&document.documentElement?.dataset){delete document.documentElement.dataset.aqTheme;delete document.documentElement.dataset.aqCursor;delete document.documentElement.dataset.aqAnimated;}
             this._clearNavBrand();
             this._unmountPage();
@@ -881,7 +1131,11 @@ html[data-aq-theme="scarlet"] {
         loadSettings() {
             const saved = BdApi.Data.load(META.name, "settings");
             this.settings = { ...DEFAULT_SETTINGS, ...saved };
-            if (!["obsidian","amethyst","scarlet"].includes(this.settings.theme)) this.settings.theme="obsidian";
+            const colors=validColors(saved?.colors);
+            this.settings.colors=colors.length?colors:[validColors([saved?.theme])[0]||"obsidian"];
+            this.settings.theme=this.settings.colors[0];
+            for(const id of ["fade","directional","duration","direction"])
+                if(!validFadeField(id,this.settings[id]))this.settings[id]=DEFAULT_SETTINGS[id];
             const legacy=saved?.motion;
             const enabled=legacy==="on" || (legacy!=="off" && !(typeof matchMedia==="function" && matchMedia("(prefers-reduced-motion: reduce)").matches));
             for(const key of ["cursor","animated"])if(typeof saved?.[key]!=="boolean")this.settings[key]=enabled;
@@ -919,8 +1173,6 @@ html[data-aq-theme="scarlet"] {
                     note:fr?"Masque aussi les quêtes qui nécessitent une action manuelle.":"Also hide quests that require manual action."},
                 {id:"hideClaimed",name:fr?"Masquer les quêtes déjà récupérées":"Hide claimed quests",
                     note:fr?"Les récompenses à réclamer restent visibles.":"Unclaimed rewards stay visible."},
-                {id:"theme",name:fr?"Thème":"Theme",note:fr?"Bannière, compagnon et réglages.":"Banner, companion and settings.",
-                    options:[{value:"obsidian",label:fr?"Obsidienne":"Obsidian"},{value:"amethyst",label:fr?"Améthyste":"Amethyst"},{value:"scarlet",label:fr?"Écarlate":"Scarlet"}]},
                 {id:"cursor",name:fr?"Curseur":"Cursor",
                     note:fr?"Les lignes suivent le curseur et ondulent au clic.":"Lines follow the cursor and ripple on click."},
                 {id:"animated",name:fr?"Animé":"Animated",
@@ -937,15 +1189,23 @@ html[data-aq-theme="scarlet"] {
         _setPreference(id, value) {
             if (!Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS,id)) return;
             if (id==="maxConcurrent") value=core.capacity(Number(value));
-            else if (id==="theme") {
-                if(!["obsidian","amethyst","scarlet"].includes(value))return;
+            else if(id==="theme"||id==="colors"){
+                const colors=validColors(id==="theme"?[value]:value);
+                if(!colors.length)return;
+                id="colors";value=colors;this.settings.theme=colors[0];
             }
+            else if(id==="direction"||id==="duration"){if(!validFadeField(id,value))return;}
             else if (id==="questOrder") {
                 if (!["todo","claim","discord"].includes(value)) return;
             } else if (typeof value !== "boolean") return;
             if (this.settings[id]===value) return;
             this.settings[id]=value;
-            if(id==="theme"||id==="cursor"||id==="animated")this._applyTheme();
+            if(["colors","fade","directional","direction","duration"].includes(id)){
+                this._applyTheme();
+                this._updateViews.forEach(refresh=>refresh());
+            }
+            if((id==="cursor"||id==="animated")&&this._running&&typeof document!=="undefined")
+                document.documentElement.dataset[id==="cursor"?"aqCursor":"aqAnimated"]=String(value);
             if(id==="companion"&&this._running&&typeof document!=="undefined")this._syncCompanion();
             this.saveSettings();
             if (id==="autoUpdate") value ? this._scheduleUpdates(500) : this._clearUpdate();
@@ -991,6 +1251,8 @@ html[data-aq-theme="scarlet"] {
             }
             group("filters",key=>key.startsWith("hide"),fr?"Affichage":"Display",
                 fr?"Publicités, Xbox, quêtes non prises en charge ou récupérées":"Ads, Xbox, unsupported and claimed quests");
+            rows.splice(rows.findIndex(row=>row.key==="cursor"),0,
+                themePicker(h,fr,this.settings,(key,value)=>this._setPreference(key,value)));
             group("animations",key=>key==="cursor"||key==="animated","Animations",
                 fr?"Curseur et mouvement du fond":"Cursor effects and background motion");
             return h("div",{className:"aq-options"+(close?"":" aq-bd")},
@@ -1657,7 +1919,10 @@ html[data-aq-theme="scarlet"] {
         _applyTheme() {
             if (typeof document!=="undefined" && this._running)
             {
+                this._stopFade?.();this._stopFade=null;
                 document.documentElement.dataset.aqTheme=this.settings.theme;
+                if(this.settings.fade&&this.settings.colors.length>1&&typeof document.defaultView?.requestAnimationFrame==="function")
+                    this._stopFade=cycleThemes(this.settings,document.documentElement);
                 document.documentElement.dataset.aqCursor=String(this.settings.cursor);
                 document.documentElement.dataset.aqAnimated=String(this.settings.animated);
             }
@@ -1682,6 +1947,9 @@ html[data-aq-theme="scarlet"] {
                 btn.setAttribute("aria-expanded","false");
                 btn.setAttribute("aria-haspopup","dialog");
                 btn.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M10 2Q11 11 20 12Q11 13 10 23Q9 13 0 12Q9 11 10 2M19 0Q19.5 4 24 5Q19.5 6 19 10Q18.5 6 14 5Q18.5 4 19 0"/></svg>';
+                const incoming=btn.firstElementChild.cloneNode(true);
+                incoming.classList.add("aq-star-incoming");
+                btn.append(incoming);
                 btn.onclick=()=>this._companion?this._closeCompanion():this._openCompanion();
             }
             if (btn.parentNode!==parent) {

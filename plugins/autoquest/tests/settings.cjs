@@ -6,10 +6,10 @@ const p=new Plugin();p.getLocale=()=>"fr";p.startAutoComplete=()=>starts++;p.sto
 const grouped=()=>p.getSettingsPanel().type().props.children[2].props.children;
 const group=grouped().find(r=>r.type==="details");
 assert.equal(group.props.children[1].props.children.length,4);
-const render=()=>grouped().flatMap(r=>r.type==="details"?r.props.children[1].props.children:[r]);
+const render=()=>grouped().filter(r=>r.key!=="theme").flatMap(r=>r.type==="details"?r.props.children[1].props.children:[r]);
 const rows=render(),field=id=>rows.find(r=>r.key===id).props.children[1];
-assert.equal(rows.length,13);
-for(const [id,value,count] of [["maxConcurrent",4,10],["questOrder","claim",3],["theme","obsidian",3]]){
+assert.equal(rows.length,12);
+for(const [id,value,count] of [["maxConcurrent",4,10],["questOrder","claim",3]]){
     assert.equal(field(id).type,"select");
     assert.equal(field(id).props.value,value);
     assert.equal(field(id).props.children.length,count);
@@ -22,9 +22,9 @@ choose("questOrder","discord");assert.equal(saved.questOrder,"discord");
 choose("autoComplete",true);choose("autoComplete",true);
 assert.equal(starts,1);assert.equal(writes,3);choose("autoComplete",false);assert.equal(stops,1);
 assert.equal(field("hideAds").props.checked,true);choose("hideAds",false);choose("hideXbox",true);choose("hideClaimed",true);choose("hideUnsupported",true);choose("notifications",false);choose("autoUpdate",false);
-choose("theme","scarlet");choose("theme","invalid");choose("companion",false);
+p._setPreference("theme","scarlet");p._setPreference("theme","invalid");choose("companion",false);
 choose("cursor",false);choose("animated",false);choose("animated",true);choose("cursor","invalid");
-assert.deepEqual(saved,{cursor:false,animated:true,theme:"scarlet",companion:false,maxConcurrent:7,questOrder:"discord",hideXbox:true,hideClaimed:true,hideUnsupported:true,hideAds:false,notifications:false,autoComplete:false,autoUpdate:false});
+assert.deepEqual(saved,{cursor:false,animated:true,theme:"scarlet",colors:["scarlet"],fade:true,directional:true,duration:2,direction:90,companion:false,maxConcurrent:7,questOrder:"discord",hideXbox:true,hideClaimed:true,hideUnsupported:true,hideAds:false,notifications:false,autoComplete:false,autoUpdate:false});
 choose("questOrder","invalid");assert.equal(saved.questOrder,"discord");
 assert.equal(render()[1].props.children[1].props.value,7);
 p.loadSettings();assert.equal(p.settings.cursor,false);assert.equal(p.settings.animated,true);
@@ -32,4 +32,8 @@ for(const motion of ["on","off"]){
     saved={motion};p.loadSettings();
     assert.equal(p.settings.cursor,motion==="on");assert.equal(p.settings.animated,motion==="on");
 }
-console.log("PASS thirteen settings, persistence, dropdowns, switches, scheduler");
+saved={theme:"amethyst"};p.loadSettings();assert.deepEqual(p.settings.colors,["amethyst"]);
+p._setPreference("colors",["lapis","amethyst","lapis","bad"]);p._setPreference("direction",315);p._setPreference("duration",.5);
+p._setPreference("colors",[]);p._setPreference("duration",9);p._setPreference("direction",40);
+p.loadSettings();assert.deepEqual(p.settings.colors,["lapis","amethyst"]);assert.equal(p.settings.duration,.5);assert.equal(p.settings.direction,315);
+console.log("PASS settings, palettes, transitions, persistence and scheduler");

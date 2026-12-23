@@ -1,5 +1,12 @@
 # Versions
 
+## 1.27.0
+
+- Nouveau thème **Lapis-lazuli** et sélection de plusieurs couleurs dans **Réglages → Thèmes**.
+- Fondu uniforme ou directionnel, avec huit directions et une durée de 0,5 à 6 secondes.
+- L’étoile du compagnon suit le fondu dans la barre d’outils et en mode flottant.
+- Correction des fonds transparents et des changements de taille des boutons et des bordures pendant les transitions.
+
 ## 1.26.1
 
 - Deux réglages indépendants pour le mouvement continu et les effets du curseur.

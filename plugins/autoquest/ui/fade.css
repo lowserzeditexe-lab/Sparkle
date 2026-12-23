@@ -1,0 +1,73 @@
+/* Palette controls */
+.aq-options .aq-palette{padding:14px}
+.aq-palette :is(.aq-colors,.aq-modes,.aq-arrows){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0 15px}
+.aq-options .aq-palette button{--sw:#9981ff;background:#ffffff09;color:#ddd;border:1px solid #ffffff20;border-radius:10px;padding:7px 10px;min-height:36px;font-size:14px}
+.aq-options .aq-palette button[aria-pressed=true]{border-color:var(--sw);background:color-mix(in srgb,var(--sw) 18%,#101019);color:#fff}
+.aq-options .aq-palette button:hover{border-color:var(--sw)}
+.aq-options .aq-palette button:disabled{opacity:1;cursor:default}
+.aq-options .aq-colors button{justify-content:flex-start}
+.aq-colors button::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--sw)}
+.aq-colors button[aria-pressed=true]::after{content:"✓";margin-left:auto}
+.aq-options .aq-palette label{border-top:1px solid #ffffff18;min-height:48px}
+.aq-palette .aq-arrows{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.aq-options .aq-arrows button{padding:0}
+.aq-legend{display:flex;justify-content:space-between;font-size:14px}
+.aq-legend span{color:#d2d5ff}
+.aq-palette input[type=range]{width:100%;margin:12px 0 0;accent-color:#bebaff;cursor:pointer}
+@container(max-width:405px){.aq-palette .aq-arrows{grid-template-columns:repeat(4,1fr)}.aq-options .aq-colors button{gap:5px;font-size:13px;padding:6px}}
+@container(max-width:345px){.aq-palette :is(.aq-colors,.aq-modes){grid-template-columns:1fr}}
+
+/* The incoming layer shares the same geometry as the live controls. */
+html[data-aq-fade][data-aq-next]{
+ :is(.aq-hero,.aq-options,a[data-aq-nav]){--aq-base:var(--aq-from-bg);--aq-in:var(--aq-to-bg);--aq-front:0%;--aq-blend:0%;--aq-back:-55%;background:var(--aq-base,#101018)!important;box-shadow:inset 0 1px #ffffff12}
+ .aq-hero,.aq-options{border:1px solid color-mix(in srgb,var(--aq-to-line) var(--aq-blend),var(--aq-from-line));border-color:color-mix(in srgb,color-mix(in srgb,var(--aq-to-line) var(--aq-blend),var(--aq-from-line)) 44%,transparent)}
+ .aq-brand,.aq-options .aq-star{filter:none;color:white}
+ .aq-summary{box-shadow:inset 0 1px #ffffff0f,0 12px 30px #0002}
+ .aq-actions button{min-height:48px;padding:0 20px}
+ .aq-actions button,.aq-options footer .aq-update{isolation:isolate;position:relative;--aq-in:var(--aq-to-secondary);background:var(--aq-from-secondary,#151525)!important;border-radius:999px;border:1px solid #ffffff8c;box-shadow:none;color:white;font-weight:600;transition:none}
+ .aq-actions .aq-run,.aq-options footer .aq-update{--aq-in:var(--aq-to-run);background:var(--aq-from-run,#242438)!important;border-color:color-mix(in srgb,var(--aq-to-line) var(--aq-blend),var(--aq-from-line))}
+ .aq-actions button:enabled:hover,.aq-options footer .aq-update:enabled:hover{filter:brightness(1.13)}
+ :is(.aq-hero,.aq-options,a[data-aq-nav],.aq-actions button,.aq-options footer .aq-update)::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:var(--aq-in);opacity:var(--aq-front)
+ }
+ a[data-aq-nav]::before{z-index:0}
+ .aq-summary,.aq-fields{background:color-mix(in srgb,var(--aq-to-panel) var(--aq-blend),var(--aq-from-panel));border-color:#ffffff30}
+ .aq-summary>div,.aq-summary b{color:#fff}
+ .aq-tracker span:before{background:color-mix(in srgb,var(--aq-to-line) var(--aq-blend),var(--aq-from-line));box-shadow:none}
+ .aq-hero .aq-gear,.aq-hero .aq-update,.aq-options header button{border-radius:50%;background:#ffffff09;color:white;border-color:#ffffff30}
+ .aq-options .aq-visibility,.aq-options select,.aq-filter-count{background:#ffffff09;border-color:#ffffff28;color:white}
+ .aq-options input[type=checkbox]{background:#ffffff35}
+ .aq-options input[type=checkbox]:checked{background:color-mix(in srgb,var(--aq-to-accent) var(--aq-blend),var(--aq-from-accent))}
+ .aq-options input[type=checkbox]:checked::before{background:white}
+ .aq-options footer{min-height:60px}
+ .aq-options footer .aq-update{min-height:36px}
+ .aq-options footer .aq-update{padding:7px 16px}
+ .aq-hero .aq-contours,.aq-options .aq-contours{opacity:.92;filter:none}
+ @container(max-width:590px){.aq-actions button{min-height:42px}}
+}
+html[data-aq-fade="directional"][data-aq-next]{
+ :is(.aq-hero,.aq-options,a[data-aq-nav],.aq-actions button,.aq-options footer .aq-update)::before{
+  opacity:1;mask-image:linear-gradient(var(--aq-angle),black var(--aq-back),transparent var(--aq-front))
+ }
+ .aq-summary,.aq-fields{background:linear-gradient(var(--aq-angle),var(--aq-to-panel) var(--aq-back),var(--aq-from-panel) var(--aq-front))}
+}
+
+/* The two star layers share one hit target and the card's transition clock. */
+button.aq-companion-toggle>svg{grid-area:1/1}
+button.aq-companion-toggle>.aq-star-incoming{display:none}
+html[data-aq-fade][data-aq-next] button.aq-companion-toggle{
+ --aq-front:0%;--aq-back:-55%;--aq-blend:0%;
+ --aq-star-color:color-mix(in srgb,var(--aq-to-star) var(--aq-blend),var(--aq-from-star));
+ color:var(--aq-star-color);
+}
+html[data-aq-fade][data-aq-next] button.aq-companion-toggle:is(.aq-floating,[aria-expanded=true]){
+ background:color-mix(in srgb,var(--aq-to-tile) var(--aq-blend),var(--aq-from-tile));
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--aq-star-color) 40%,transparent);
+}
+html[data-aq-fade="directional"][data-aq-next] button.aq-companion-toggle{
+ color:var(--aq-from-star);
+}
+html[data-aq-fade="directional"][data-aq-next] button.aq-companion-toggle>.aq-star-incoming{
+ display:block;color:var(--aq-to-star);
+ mask-image:linear-gradient(var(--aq-angle),black var(--aq-back),transparent var(--aq-front));
+}

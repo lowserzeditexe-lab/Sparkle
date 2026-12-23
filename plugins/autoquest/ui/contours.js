@@ -9,11 +9,11 @@ function mountContours(canvas){
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
  let cursor=false,animated=false,tint="255,255,255";
  function preferences(){
-  const {aqCursor,aqAnimated,aqTheme}=document.documentElement.dataset;
+  const {aqCursor,aqAnimated,aqTheme,aqFade}=document.documentElement.dataset;
   cursor=aqCursor===undefined?!reduced.matches:aqCursor==="true";
   animated=aqAnimated===undefined?!reduced.matches:aqAnimated==="true";
-  tint=aqTheme==="amethyst"?"192,160,255":aqTheme==="scarlet"?"255,115,82":"255,255,255";
-  mouse.inside=false;mouse.amount=0;rings.length=0;
+  tint=aqFade?"210,220,255":aqTheme==="lapis"?"93,164,255":aqTheme==="amethyst"?"192,160,255":aqTheme==="scarlet"?"255,115,82":"255,255,255";
+  if(!cursor){mouse.inside=false;mouse.amount=0;rings.length=0;}
   restart();
  }
  const mouse={x:0,y:0,tx:0,ty:0,amount:0,inside:false};
@@ -139,8 +139,11 @@ function mountContours(canvas){
  listen(window,"blur",leave);
  listen(document,"visibilitychange",()=>{leave();restart()});
  listen(reduced,"change",preferences);
- const prefs=new MutationObserver(preferences);
- prefs.observe(document.documentElement,{attributes:true,attributeFilter:["data-aq-cursor","data-aq-animated","data-aq-theme"]});
+ const prefs=new MutationObserver(records=>{
+  if(document.documentElement.dataset.aqFade&&records.every(r=>r.attributeName==="data-aq-theme"))return;
+  preferences();
+ });
+ prefs.observe(document.documentElement,{attributes:true,attributeFilter:["data-aq-cursor","data-aq-animated","data-aq-theme","data-aq-fade"]});
  preferences();
  const size=new ResizeObserver(()=>{if(!disposed)resize()});
  size.observe(host);

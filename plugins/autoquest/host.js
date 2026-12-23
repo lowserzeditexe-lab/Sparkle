@@ -2,7 +2,7 @@
  * @name AutoQuest
  * @author 999none
  * @description AutoQuest integration for BDVencord with an embedded Rust/WebAssembly core. Based on aamiaa’s quest script.
- * @version 1.26.1
+ * @version 1.27.0
  */
 
 module.exports = (() => {
@@ -11,7 +11,7 @@ module.exports = (() => {
      * ================================================================ */
     const META = {
         name: "AutoQuest",
-        version: "1.26.1",
+        version: "1.27.0",
         description: "Automatically completes Discord quests (aligned with aamiaa gist rev de novembre 2025, video-progress sleep-first pattern).",
         github: "https://github.com/lowserzeditexe-lab/Sparkle",
         updateCheckUrl: "https://api.github.com/repos/lowserzeditexe-lab/Sparkle/releases/latest"
@@ -20,7 +20,7 @@ module.exports = (() => {
 
 
     const DEFAULT_SETTINGS = {
-        theme: "obsidian",
+        theme: "obsidian", colors: ["obsidian"], fade: true, directional: true, direction: 90, duration: 2,
         cursor: true,
         animated: true,
         companion: true,
@@ -387,6 +387,7 @@ module.exports = (() => {
 .aq-page{container-type:inline-size;position:relative;isolation:isolate;contain:layout paint;box-sizing:border-box;display:block;width:100%;min-width:0;flex:none;grid-column:1/-1;color:white;background:#101010;border-radius:20px;overflow:clip;margin:0 0 20px}
 .aq-page>div{position:relative}
 /* AQ_THEME */
+${paletteCSS()}
 .aq-inline button{cursor:pointer;border:0;border-radius:8px;font:inherit;font-weight:600;line-height:18px;background:var(--brand-500,#5865f2);color:white}
 .aq-inline button:hover{filter:brightness(1.12)}
 .aq-inline{display:flex;flex:1 1 auto;min-width:0;align-items:stretch;position:relative;z-index:1;font-size:14px}
@@ -505,6 +506,7 @@ module.exports = (() => {
             clearTimeout(this._scanTimer);
             this._closeSettings();
             this._removeCompanion();
+            this._stopFade?.();this._stopFade=null;
             if(typeof document!=="undefined"&&document.documentElement?.dataset){delete document.documentElement.dataset.aqTheme;delete document.documentElement.dataset.aqCursor;delete document.documentElement.dataset.aqAnimated;}
             this._clearNavBrand();
             this._unmountPage();
@@ -526,7 +528,11 @@ module.exports = (() => {
         loadSettings() {
             const saved = BdApi.Data.load(META.name, "settings");
             this.settings = { ...DEFAULT_SETTINGS, ...saved };
-            if (!["obsidian","amethyst","scarlet"].includes(this.settings.theme)) this.settings.theme="obsidian";
+            const colors=validColors(saved?.colors);
+            this.settings.colors=colors.length?colors:[validColors([saved?.theme])[0]||"obsidian"];
+            this.settings.theme=this.settings.colors[0];
+            for(const id of ["fade","directional","duration","direction"])
+                if(!validFadeField(id,this.settings[id]))this.settings[id]=DEFAULT_SETTINGS[id];
             const legacy=saved?.motion;
             const enabled=legacy==="on" || (legacy!=="off" && !(typeof matchMedia==="function" && matchMedia("(prefers-reduced-motion: reduce)").matches));
             for(const key of ["cursor","animated"])if(typeof saved?.[key]!=="boolean")this.settings[key]=enabled;
@@ -564,8 +570,6 @@ module.exports = (() => {
                     note:fr?"Masque aussi les quêtes qui nécessitent une action manuelle.":"Also hide quests that require manual action."},
                 {id:"hideClaimed",name:fr?"Masquer les quêtes déjà récupérées":"Hide claimed quests",
                     note:fr?"Les récompenses à réclamer restent visibles.":"Unclaimed rewards stay visible."},
-                {id:"theme",name:fr?"Thème":"Theme",note:fr?"Bannière, compagnon et réglages.":"Banner, companion and settings.",
-                    options:[{value:"obsidian",label:fr?"Obsidienne":"Obsidian"},{value:"amethyst",label:fr?"Améthyste":"Amethyst"},{value:"scarlet",label:fr?"Écarlate":"Scarlet"}]},
                 {id:"cursor",name:fr?"Curseur":"Cursor",
                     note:fr?"Les lignes suivent le curseur et ondulent au clic.":"Lines follow the cursor and ripple on click."},
                 {id:"animated",name:fr?"Animé":"Animated",
@@ -582,15 +586,23 @@ module.exports = (() => {
         _setPreference(id, value) {
             if (!Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS,id)) return;
             if (id==="maxConcurrent") value=core.capacity(Number(value));
-            else if (id==="theme") {
-                if(!["obsidian","amethyst","scarlet"].includes(value))return;
+            else if(id==="theme"||id==="colors"){
+                const colors=validColors(id==="theme"?[value]:value);
+                if(!colors.length)return;
+                id="colors";value=colors;this.settings.theme=colors[0];
             }
+            else if(id==="direction"||id==="duration"){if(!validFadeField(id,value))return;}
             else if (id==="questOrder") {
                 if (!["todo","claim","discord"].includes(value)) return;
             } else if (typeof value !== "boolean") return;
             if (this.settings[id]===value) return;
             this.settings[id]=value;
-            if(id==="theme"||id==="cursor"||id==="animated")this._applyTheme();
+            if(["colors","fade","directional","direction","duration"].includes(id)){
+                this._applyTheme();
+                this._updateViews.forEach(refresh=>refresh());
+            }
+            if((id==="cursor"||id==="animated")&&this._running&&typeof document!=="undefined")
+                document.documentElement.dataset[id==="cursor"?"aqCursor":"aqAnimated"]=String(value);
             if(id==="companion"&&this._running&&typeof document!=="undefined")this._syncCompanion();
             this.saveSettings();
             if (id==="autoUpdate") value ? this._scheduleUpdates(500) : this._clearUpdate();
@@ -636,6 +648,8 @@ module.exports = (() => {
             }
             group("filters",key=>key.startsWith("hide"),fr?"Affichage":"Display",
                 fr?"Publicités, Xbox, quêtes non prises en charge ou récupérées":"Ads, Xbox, unsupported and claimed quests");
+            rows.splice(rows.findIndex(row=>row.key==="cursor"),0,
+                themePicker(h,fr,this.settings,(key,value)=>this._setPreference(key,value)));
             group("animations",key=>key==="cursor"||key==="animated","Animations",
                 fr?"Curseur et mouvement du fond":"Cursor effects and background motion");
             return h("div",{className:"aq-options"+(close?"":" aq-bd")},
@@ -1302,7 +1316,10 @@ module.exports = (() => {
         _applyTheme() {
             if (typeof document!=="undefined" && this._running)
             {
+                this._stopFade?.();this._stopFade=null;
                 document.documentElement.dataset.aqTheme=this.settings.theme;
+                if(this.settings.fade&&this.settings.colors.length>1&&typeof document.defaultView?.requestAnimationFrame==="function")
+                    this._stopFade=cycleThemes(this.settings,document.documentElement);
                 document.documentElement.dataset.aqCursor=String(this.settings.cursor);
                 document.documentElement.dataset.aqAnimated=String(this.settings.animated);
             }
@@ -1327,6 +1344,9 @@ module.exports = (() => {
                 btn.setAttribute("aria-expanded","false");
                 btn.setAttribute("aria-haspopup","dialog");
                 btn.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M10 2Q11 11 20 12Q11 13 10 23Q9 13 0 12Q9 11 10 2M19 0Q19.5 4 24 5Q19.5 6 19 10Q18.5 6 14 5Q18.5 4 19 0"/></svg>';
+                const incoming=btn.firstElementChild.cloneNode(true);
+                incoming.classList.add("aq-star-incoming");
+                btn.append(incoming);
                 btn.onclick=()=>this._companion?this._closeCompanion():this._openCompanion();
             }
             if (btn.parentNode!==parent) {

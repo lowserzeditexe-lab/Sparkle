@@ -28,7 +28,8 @@ Déplie **Affichage** pour retrouver les quatre options de masquage. Le compteur
 
 | Option | Effet |
 | :--- | :--- |
-| Thème | Obsidienne (par défaut), Améthyste ou Écarlate. |
+| Thèmes | Une ou plusieurs couleurs parmi Obsidienne (par défaut), Lapis-lazuli, Améthyste et Écarlate. |
+| Fondu | Avec plusieurs couleurs, choisis un fondu uniforme ou directionnel (8 directions) de 0,5 à 6 secondes. |
 | Animations | **Curseur** active les effets de survol et de clic. **Animé** fait bouger les lignes en continu. |
 | Compagnon AutoQuest | Affiche l’étoile dans la barre d’outils ou en bas à droite. Clique dessus pour voir les commandes et le suivi depuis un salon. |
 | Lancement automatique | Accepte et lance les quêtes compatibles en arrière-plan. |

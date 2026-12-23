@@ -19,7 +19,7 @@ canvas.aq-contours{position:absolute;inset:0;width:100%;height:100%;z-index:-1;p
 }
 .aq-actions .aq-run{background:#242424;color:#fff;border-color:#525252}
 .aq-hero button:enabled:hover,.aq-options button:hover,.aq-options select:hover{border-color:#777;color:white;background-color:#272727}
-[data-aq-cursor=true] :is(.aq-hero button:enabled:hover,.aq-options button:hover){background-image:radial-gradient(120px circle at var(--aq-x,50%) var(--aq-y,50%),#ffffff17,transparent)}
+[data-aq-cursor=true] :is(.aq-hero button:enabled:hover,.aq-options button:hover):not(.aq-actions button,.aq-options footer .aq-update,.aq-palette button){background-image:radial-gradient(120px circle at var(--aq-x,50%) var(--aq-y,50%),#ffffff17,transparent)}
 .aq-hero button:disabled{opacity:.59;cursor:default}
 .aq-hero button:focus-visible,.aq-options :focus-visible{outline:2px solid #fff;outline-offset:3px}
 .aq-hero button svg,.aq-options button svg{width:18px;height:18px;flex:none}
