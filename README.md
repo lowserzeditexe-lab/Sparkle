@@ -7,7 +7,7 @@
 [![Télécharger Sparkle pour Windows](https://img.shields.io/badge/Télécharger_Sparkle-Windows_x64-ade6c2?style=for-the-badge&labelColor=202020)](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle.-.Installer.exe)
 [![Release](https://img.shields.io/github/v/release/lowserzeditexe-lab/Sparkle?style=for-the-badge&color=dddddd&labelColor=202020)](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest)
 
-[La suite](#la-suite-sparkle)　·　[AutoQuest](#autoquest)　·　[Installation](#installation)　·　[Compatibilité](#compatibilité)　·　[Développement](#développement)
+[La suite](#la-suite-sparkle)　·　[AutoQuest](#autoquest)　·　[Thèmes](#thèmes-et-animations)　·　[Installation](#installation)　·　[Compatibilité](#compatibilité)　·　[Développement](#développement)
 
 </div>
 
@@ -40,15 +40,33 @@ La roue dentée ouvre les réglages. Déplie **Affichage** pour gérer les quatr
 
 [Guide et réglages](plugins/autoquest/README.md) · [Historique du plugin](plugins/autoquest/CHANGELOG.md) · [Télécharger AutoQuest seul](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/AutoQuest.plugin.js)
 
-### Compagnon et thèmes
+### Compagnon
 
 Clique sur l’étoile ✦ de la barre d’outils pour ouvrir le compagnon depuis un salon. Si la barre est absente, l’étoile se place en bas à droite. Le compagnon affiche les mêmes compteurs et commandes que la page Quêtes. Ferme-le avec **Échap**, un clic à l’extérieur ou un second clic sur l’étoile.
 
-Sur la page Quêtes, la bannière remplace le compagnon. Dans **Animations**, active **Curseur** pour faire réagir les lignes au passage de la souris et au clic, ou **Animé** pour les faire bouger en continu. Les deux options sont indépendantes.
-
-Dans **Réglages → Thèmes**, choisis une ou plusieurs couleurs parmi **Lapis-lazuli**, **Améthyste**, **Écarlate** et **Obsidienne**. Avec plusieurs couleurs, active **Fondu** et choisis le mode uniforme ou l’une des huit directions. La bannière, les réglages et le compagnon, y compris son étoile, changent de couleur ensemble. Désactive **Compagnon AutoQuest** pour masquer l’étoile.
+Sur la page Quêtes, la bannière remplace le compagnon. Pour masquer l’étoile partout, désactive **Compagnon AutoQuest** dans les réglages.
 
 <p align="center"><img src="docs/amethyst.png" width="43%" alt="Compagnon Améthyste">　<img src="docs/scarlet.png" width="43%" alt="Compagnon Écarlate"></p>
+
+### Thèmes et animations
+
+![Bannière AutoQuest avec un dégradé fixe de gauche à droite, du bleu Lapis-lazuli au rouge Écarlate en passant par Améthyste](docs/autoquest-gradient.png)
+
+> [!NOTE]
+> Le dégradé fixe et la synchronisation étendue des commandes sont disponibles sur la branche `main`. La [version publiée 1.2.6](https://github.com/lowserzeditexe-lab/Sparkle/releases/tag/v1.2.6) propose déjà les fondus animés. [Télécharger le plugin de la branche principale](https://raw.githubusercontent.com/lowserzeditexe-lab/Sparkle/main/windows/payload/AutoQuest.plugin.js).
+
+Pour reproduire la bannière ci-dessus, ouvre **Réglages → Thèmes**. Sélectionne **Lapis-lazuli**, **Améthyste** puis **Écarlate**, sans autre couleur. Active **Fondu**, désactive **Animer le fondu** et choisis **Droite →**.
+
+| Rendu souhaité | Réglages |
+| --- | --- |
+| Couleur unique | Garde une seule couleur, par exemple **Obsidienne**. |
+| Dégradé fixe | Sélectionne plusieurs couleurs, active **Fondu**, puis désactive **Animer le fondu**. Choisis l’une des huit directions. |
+| Fondu uniforme | Active les deux interrupteurs et choisis **Uniforme**. Toutes les couleurs changent au même rythme. |
+| Fondu directionnel | Active les deux interrupteurs et choisis **Directionnel**. La vague suit la flèche sélectionnée. |
+
+La durée d’un fondu animé se règle de **0,5 à 6 secondes**. Les boutons, les curseurs, les bordures, les lignes du fond, la barre de défilement et l’étoile du compagnon suivent la transition. Les pastilles du sélecteur gardent leur couleur pour rester identifiables.
+
+Dans **Animations**, **Curseur** active les réactions au survol et au clic. **Animé** fait bouger les lignes en continu. Pour un affichage entièrement immobile, désactive ces deux options ainsi que **Animer le fondu**.
 
 ## Installation
 
@@ -110,7 +128,7 @@ Désactive AutoQuest dans les réglages de ton moteur. Pour retirer BetterDiscor
 | [Sparkle Installer](windows/app) | Interface Electron, détection des clients et installation sous Windows |
 | [Plugins de la suite](plugins) | Catalogue et organisation des plugins |
 | [AutoQuest](plugins/autoquest) | Intégration JavaScript, moteur Rust compilé en WebAssembly, interface et tests |
-| [Plugin embarqué](windows/payload/AutoQuest.plugin.js) | Fichier distribué avec l’installeur |
+| [Plugin embarqué](windows/payload/AutoQuest.plugin.js) | Fichier intégré à la prochaine compilation de l’installeur |
 
 Pour compiler et tester AutoQuest, suis le [guide de compilation](plugins/autoquest/docs/BUILD.md). Les versions du plugin et de l’installeur évoluent indépendamment.
 

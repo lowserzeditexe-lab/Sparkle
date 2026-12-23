@@ -57,15 +57,18 @@ function themePicker(h,fr,s,change){
    h("label",null,h("span",null,text("Fondu","Fade"),!active&&h("small",null,text("Sélectionne au moins deux couleurs.","Select at least two colors."))),
     h("input",{type:"checkbox",role:"switch","data-aq-field":"fade",checked:active&&s.fade,disabled:!active,onChange:e=>change("fade",e.currentTarget.checked)})),
    active&&s.fade&&h("div",null,
-    h("div",{className:"aq-modes"},[text("Uniforme","Uniform"),text("Directionnel","Directional")].map((name,i)=>
+    h("label",null,h("span",null,text("Animer le fondu","Animate fade"),
+     h("small",null,text("Désactive pour garder un dégradé fixe.","Turn off for a static gradient."))),
+     h("input",{type:"checkbox",role:"switch","data-aq-field":"animateFade",checked:s.animateFade,onChange:e=>change("animateFade",e.currentTarget.checked)})),
+    s.animateFade&&h("div",{className:"aq-modes"},[text("Uniforme","Uniform"),text("Directionnel","Directional")].map((name,i)=>
      button(name,name,s.directional===!!i,()=>change("directional",!!i)))),
-    s.directional&&h("div",null,
+    (!s.animateFade||s.directional)&&h("div",null,
      h("div",{className:"aq-legend"},"Direction",h("span",null,directions[s.direction/45])),
      h("div",{className:"aq-arrows"},directions.map((label,i)=>button(i,
       h("svg",{viewBox:"0 0 24 24",style:{transform:"rotate("+i*45+"deg)"},"aria-hidden":true},h("path",{d:"M12 20V4m-7 7 7-7 7 7",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"})),
       s.direction===i*45,()=>change("direction",i*45),{title:label,"aria-label":label})))),
-    h("div",{className:"aq-legend"},text("Durée","Duration"),h("span",null,s.duration.toLocaleString(fr?"fr":"en")+" s")),
-    h("input",{type:"range","aria-label":text("Durée du fondu","Fade duration"),min:.5,max:6,step:.5,value:s.duration,onChange:e=>change("duration",Number(e.currentTarget.value))}))));
+    s.animateFade&&h("div",{className:"aq-legend"},text("Durée","Duration"),h("span",null,s.duration.toLocaleString(fr?"fr":"en")+" s")),
+    s.animateFade&&h("input",{type:"range","aria-label":text("Durée du fondu","Fade duration"),min:.5,max:6,step:.5,style:{"--aq-level":((s.duration-.5)/5.5*100)+"%"},value:s.duration,onChange:e=>change("duration",Number(e.currentTarget.value))}))));
 }
 
 // Project each surface onto the same axis so the wave reaches the buttons at the right time.
@@ -77,21 +80,62 @@ function projectFade(root,angle){
   return {start:x*(r.left+r.width/2)+y*(r.top+r.height/2)-length/2,length:Math.max(1,length)};
  }
  const box=bounds(root);
- return [root,...root.querySelectorAll(".aq-actions button,.aq-summary,.aq-fields,footer .aq-update")].map(el=>{
+ const children=root.id==="aq-companion"?[]:root.querySelectorAll("button:not([data-aq-color]),.aq-summary,.aq-fields,.aq-visibility,.aq-display,input,select,.aq-legend span,.aq-filter-count");
+ return [root,...children].filter(el=>el.getClientRects().length).map(el=>{
   const b=bounds(el);
-  return {el,offset:(b.start-box.start)/b.length,scale:box.length/b.length};
+  const travel=el.type==="range"?x*Math.max(0,el.getBoundingClientRect().width-16)/b.length:0;
+  let thumb;
+  if(el.matches(".aq-fields,#aq-companion")&&el.scrollHeight>el.clientHeight){
+   const r=el.getBoundingClientRect(),side=getComputedStyle(el).direction==="rtl"?-1:1;
+   const ratio=(el.scrollTop+el.clientHeight/2)/el.scrollHeight;
+   thumb=50+100*(x*side*(r.width/2-5)+y*(ratio-.5)*r.height)/b.length;
+  }
+  return {el,thumb,offset:(b.start-box.start)/b.length,scale:box.length/b.length,travel};
  });
 }
+// A fixed gradient is entirely CSS driven, with no background timer.
+function fixedTheme({colors,direction},html){
+ const stops=colors.map(paletteVars);
+ const gradient=values=>"linear-gradient("+direction+"deg,"+values.join(",")+")";
+ const blend=values=>values.reduce((a,b,i)=>"color-mix(in srgb,"+a+"," + b+" "+100/(i+1)+"%)");
+ const joined=key=>gradient(stops.map(p=>p[key]));
+ const defs={
+  bg:gradient(colors.map(k=>palettes[k][6])),run:joined("accent"),secondary:joined("tile"),
+  ...Object.fromEntries(["star","tile","line","panel","accent"].map(key=>[key,blend(stops.map(p=>p[key]))]))
+ };
+ const style=document.createElement("style");
+ style.textContent='html[data-aq-fade="fixed"][data-aq-next]{'+
+  Object.entries(defs).map(([key,v])=>"--aq-from-"+key+":"+v).join(";")+
+  ";--aq-static-panel:"+joined("panel")+";--aq-static-line:"+joined("star")+"}";
+ document.head.append(style);
+ html.dataset.aqStops=colors.join(" ");
+ html.dataset.aqAngle=String(direction);
+ html.dataset.aqNext=colors[colors.length-1];
+ html.dataset.aqFade="fixed";
+ return ()=>{
+  style.remove();
+  for(const key of ["aqStops","aqAngle","aqNext","aqFade"])delete html.dataset[key];
+ };
+}
 function cycleThemes(settings,html){
- const {colors,duration,directional,direction}=settings;
- const period=duration*1000+1000,epoch=performance.now();
+ if(!settings.animateFade)return fixedTheme(settings,html);
+ const {colors,directional,direction}=settings;
+ let period=settings.duration*1000+1000,epoch=performance.now();
  let timer,frame,parts=[],last=0;
  function clear(){
-  for(const {el} of parts)for(const prop of ["--aq-front","--aq-back","--aq-blend"])el.style.removeProperty(prop);
+  for(const {el} of parts)for(const prop of ["--aq-front","--aq-back","--aq-blend","--aq-scroll"])el.style.removeProperty(prop);
   parts=[];last=0;
  }
  function paint(){
-  const time=performance.now()-epoch,phase=time%period,index=Math.floor(time/period)%colors.length;
+  const now=performance.now(),time=now-epoch,cycle=Math.floor(time/period),index=cycle%colors.length;
+  let phase=time%period;
+  // Preserve the current palette pair and interpolation when dragging the speed control.
+  const nextPeriod=settings.duration*1000+1000;
+  if(period!==nextPeriod){
+   if(phase>1000)phase=1000+(phase-1000)*(nextPeriod-1000)/(period-1000);
+   period=nextPeriod;
+   epoch=now-cycle*period-phase;
+  }
   const from=colors[index],to=colors[(index+1)%colors.length];
   if(html.dataset.aqTheme!==from)html.dataset.aqTheme=from;
   if(html.dataset.aqNext!==to){
@@ -104,20 +148,27 @@ function cycleThemes(settings,html){
   }
   if(!last||time-last>200){
    clear();last=time;
-   for(const root of document.querySelectorAll(".aq-hero,.aq-options,a[data-aq-nav],button.aq-companion-toggle"))
+   for(const root of document.querySelectorAll("#aq-companion,.aq-hero,.aq-options,a[data-aq-nav],button.aq-companion-toggle,.aq-inline :is(.aq-btn-primary,.aq-btn-claim,.aq-btn-wait)"))
     if(root.getClientRects().length)parts.push(...projectFade(root,direction));
   }
   const u=(1-Math.cos(Math.PI*(phase-1000)/(period-1000)))/2;
-  for(const {el,offset,scale} of parts){
+  for(const {el,offset,scale,travel,thumb} of parts){
    const end=directional?(u*155*scale-offset*100):u*100;
    // Mask stops can extend beyond the element. Color weights must stay within 0–100%.
-   const blend=directional?(end-50)*100/(55*scale):end;
+   const center=50+travel*100*((settings.duration-.5)/5.5-.5);
+   const blend=directional?(end-center)*100/(55*scale):end;
    el.style.setProperty("--aq-blend",Math.min(100,Math.max(0,blend)).toFixed(2)+"%");
+   if(thumb!==undefined){
+    const value=directional?(end-thumb)*100/(55*scale):end;
+    el.style.setProperty("--aq-scroll",Math.max(0,Math.min(100,value)).toFixed(2)+"%");
+   }
+   contourFades.get(el)?.(from,to,u,directional?direction:null,now);
    el.style.setProperty("--aq-front",end.toFixed(2)+"%");
    el.style.setProperty("--aq-back",(end-55*scale).toFixed(2)+"%");
   }
   frame=window.requestAnimationFrame(paint);
  }
+ function invalidate(){last=0}
  function visibility(){
   clearTimeout(timer);window.cancelAnimationFrame(frame);
   if(!document.hidden)paint();
@@ -125,9 +176,11 @@ function cycleThemes(settings,html){
  html.dataset.aqAngle=String(direction);
  html.dataset.aqFade=directional?"directional":"uniform";
  document.addEventListener("visibilitychange",visibility);
+ document.addEventListener("scroll",invalidate,true);
  paint();
  return ()=>{
   document.removeEventListener("visibilitychange",visibility);
+  document.removeEventListener("scroll",invalidate,true);
   clearTimeout(timer);window.cancelAnimationFrame(frame);clear();
   delete html.dataset.aqFade;delete html.dataset.aqNext;
   delete html.dataset.aqAngle;

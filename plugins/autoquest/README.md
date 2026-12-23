@@ -24,12 +24,18 @@ La version distribuée embarque le moteur Rust/WebAssembly. Aucun outil de compi
 
 ## Réglages
 
+> [!NOTE]
+> Le réglage **Animer le fondu** est disponible sur la branche `main`. Il ne figure pas dans la release Sparkle 1.2.6. Pour l’essayer, utilise le [plugin de la branche principale](https://raw.githubusercontent.com/lowserzeditexe-lab/Sparkle/main/windows/payload/AutoQuest.plugin.js) à l’étape 1.
+
 Déplie **Affichage** pour retrouver les quatre options de masquage. Le compteur indique combien sont actives.
 
 | Option | Effet |
 | :--- | :--- |
 | Thèmes | Une ou plusieurs couleurs parmi Obsidienne (par défaut), Lapis-lazuli, Améthyste et Écarlate. |
-| Fondu | Avec plusieurs couleurs, choisis un fondu uniforme ou directionnel (8 directions) de 0,5 à 6 secondes. |
+| Fondu | Mélange au moins deux couleurs dans leur ordre de sélection. |
+| Animer le fondu | Désactive cette option pour conserver un dégradé fixe. Active-la pour alterner les couleurs en mode **Uniforme** ou **Directionnel**. |
+| Direction | Choisis une des huit flèches pour orienter le dégradé fixe ou la vague animée. |
+| Durée | Règle la transition de 0,5 à 6 secondes sans recommencer le cycle. |
 | Animations | **Curseur** active les effets de survol et de clic. **Animé** fait bouger les lignes en continu. |
 | Compagnon AutoQuest | Affiche l’étoile dans la barre d’outils ou en bas à droite. Clique dessus pour voir les commandes et le suivi depuis un salon. |
 | Lancement automatique | Accepte et lance les quêtes compatibles en arrière-plan. |
@@ -41,6 +47,12 @@ Déplie **Affichage** pour retrouver les quatre options de masquage. Le compteur
 | Masquer les quêtes déjà récupérées | Masque les récompenses déjà réclamées. |
 | Notifications | Signale les nouvelles quêtes. |
 | Vérification automatique | Recherche les mises à jour au démarrage et toutes les six heures. L’installation se fait après ton clic. |
+
+### Dégradé fixe
+
+![Bannière en dégradé fixe Lapis-lazuli, Améthyste et Écarlate](../../docs/autoquest-gradient.png)
+
+Dans **Thèmes**, sélectionne plusieurs couleurs et active **Fondu**. Désactive **Animer le fondu**, puis choisis la direction. Les lignes du fond peuvent toujours bouger ou réagir au clic. Pour les immobiliser, désactive aussi **Animé** et **Curseur** dans **Animations**.
 
 ## Mises à jour
 

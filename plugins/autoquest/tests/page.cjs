@@ -8,7 +8,9 @@ const qs=new Map([["1",q("1")],["2",q("2")]]);
 p.modules.QuestsStore={quests:qs};p._running=true;p._fetchOrbsFromAPI=async()=>40;
 let calls=0;p.completeQuest=async(q,job)=>{calls++;job.status="completing";job.progress=42;await new Promise(()=>{})};
 (async()=>{
-p._watchPage();await wait();
+p._watchPage();
+// React populates the quest count in a post-mount effect.
+for(let tries=0;tries<40 && document.querySelector(".aq-run")?.textContent!=="Tout lancer (2)";tries++)await new Promise(resolve=>setTimeout(resolve,50));
 const one=s=>document.querySelector(s),count=s=>document.querySelectorAll(s).length;
 assert.equal(count(".aq-toolbar-btn,.aq-overlay,.aq-popout"),0);
 assert(one('[aria-label="Inbox"]'));

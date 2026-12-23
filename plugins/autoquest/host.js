@@ -20,7 +20,7 @@ module.exports = (() => {
 
 
     const DEFAULT_SETTINGS = {
-        theme: "obsidian", colors: ["obsidian"], fade: true, directional: true, direction: 90, duration: 2,
+        theme: "obsidian", colors: ["obsidian"], fade: true, animateFade: true, directional: true, direction: 90, duration: 2,
         cursor: true,
         animated: true,
         companion: true,
@@ -531,7 +531,7 @@ ${paletteCSS()}
             const colors=validColors(saved?.colors);
             this.settings.colors=colors.length?colors:[validColors([saved?.theme])[0]||"obsidian"];
             this.settings.theme=this.settings.colors[0];
-            for(const id of ["fade","directional","duration","direction"])
+            for(const id of ["fade","animateFade","directional","duration","direction"])
                 if(!validFadeField(id,this.settings[id]))this.settings[id]=DEFAULT_SETTINGS[id];
             const legacy=saved?.motion;
             const enabled=legacy==="on" || (legacy!=="off" && !(typeof matchMedia==="function" && matchMedia("(prefers-reduced-motion: reduce)").matches));
@@ -597,8 +597,8 @@ ${paletteCSS()}
             } else if (typeof value !== "boolean") return;
             if (this.settings[id]===value) return;
             this.settings[id]=value;
-            if(["colors","fade","directional","direction","duration"].includes(id)){
-                this._applyTheme();
+            if(["colors","fade","animateFade","directional","direction","duration"].includes(id)){
+                if(id!=="duration")this._applyTheme();
                 this._updateViews.forEach(refresh=>refresh());
             }
             if((id==="cursor"||id==="animated")&&this._running&&typeof document!=="undefined")

@@ -20,7 +20,7 @@ module.exports = (() => {
 
 
     const DEFAULT_SETTINGS = {
-        theme: "obsidian", colors: ["obsidian"], fade: true, directional: true, direction: 90, duration: 2,
+        theme: "obsidian", colors: ["obsidian"], fade: true, animateFade: true, directional: true, direction: 90, duration: 2,
         cursor: true,
         animated: true,
         companion: true,
@@ -430,15 +430,18 @@ function themePicker(h,fr,s,change){
    h("label",null,h("span",null,text("Fondu","Fade"),!active&&h("small",null,text("Sélectionne au moins deux couleurs.","Select at least two colors."))),
     h("input",{type:"checkbox",role:"switch","data-aq-field":"fade",checked:active&&s.fade,disabled:!active,onChange:e=>change("fade",e.currentTarget.checked)})),
    active&&s.fade&&h("div",null,
-    h("div",{className:"aq-modes"},[text("Uniforme","Uniform"),text("Directionnel","Directional")].map((name,i)=>
+    h("label",null,h("span",null,text("Animer le fondu","Animate fade"),
+     h("small",null,text("Désactive pour garder un dégradé fixe.","Turn off for a static gradient."))),
+     h("input",{type:"checkbox",role:"switch","data-aq-field":"animateFade",checked:s.animateFade,onChange:e=>change("animateFade",e.currentTarget.checked)})),
+    s.animateFade&&h("div",{className:"aq-modes"},[text("Uniforme","Uniform"),text("Directionnel","Directional")].map((name,i)=>
      button(name,name,s.directional===!!i,()=>change("directional",!!i)))),
-    s.directional&&h("div",null,
+    (!s.animateFade||s.directional)&&h("div",null,
      h("div",{className:"aq-legend"},"Direction",h("span",null,directions[s.direction/45])),
      h("div",{className:"aq-arrows"},directions.map((label,i)=>button(i,
       h("svg",{viewBox:"0 0 24 24",style:{transform:"rotate("+i*45+"deg)"},"aria-hidden":true},h("path",{d:"M12 20V4m-7 7 7-7 7 7",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"})),
       s.direction===i*45,()=>change("direction",i*45),{title:label,"aria-label":label})))),
-    h("div",{className:"aq-legend"},text("Durée","Duration"),h("span",null,s.duration.toLocaleString(fr?"fr":"en")+" s")),
-    h("input",{type:"range","aria-label":text("Durée du fondu","Fade duration"),min:.5,max:6,step:.5,value:s.duration,onChange:e=>change("duration",Number(e.currentTarget.value))}))));
+    s.animateFade&&h("div",{className:"aq-legend"},text("Durée","Duration"),h("span",null,s.duration.toLocaleString(fr?"fr":"en")+" s")),
+    s.animateFade&&h("input",{type:"range","aria-label":text("Durée du fondu","Fade duration"),min:.5,max:6,step:.5,style:{"--aq-level":((s.duration-.5)/5.5*100)+"%"},value:s.duration,onChange:e=>change("duration",Number(e.currentTarget.value))}))));
 }
 
 // Project each surface onto the same axis so the wave reaches the buttons at the right time.
@@ -450,21 +453,62 @@ function projectFade(root,angle){
   return {start:x*(r.left+r.width/2)+y*(r.top+r.height/2)-length/2,length:Math.max(1,length)};
  }
  const box=bounds(root);
- return [root,...root.querySelectorAll(".aq-actions button,.aq-summary,.aq-fields,footer .aq-update")].map(el=>{
+ const children=root.id==="aq-companion"?[]:root.querySelectorAll("button:not([data-aq-color]),.aq-summary,.aq-fields,.aq-visibility,.aq-display,input,select,.aq-legend span,.aq-filter-count");
+ return [root,...children].filter(el=>el.getClientRects().length).map(el=>{
   const b=bounds(el);
-  return {el,offset:(b.start-box.start)/b.length,scale:box.length/b.length};
+  const travel=el.type==="range"?x*Math.max(0,el.getBoundingClientRect().width-16)/b.length:0;
+  let thumb;
+  if(el.matches(".aq-fields,#aq-companion")&&el.scrollHeight>el.clientHeight){
+   const r=el.getBoundingClientRect(),side=getComputedStyle(el).direction==="rtl"?-1:1;
+   const ratio=(el.scrollTop+el.clientHeight/2)/el.scrollHeight;
+   thumb=50+100*(x*side*(r.width/2-5)+y*(ratio-.5)*r.height)/b.length;
+  }
+  return {el,thumb,offset:(b.start-box.start)/b.length,scale:box.length/b.length,travel};
  });
 }
+// A fixed gradient is entirely CSS driven, with no background timer.
+function fixedTheme({colors,direction},html){
+ const stops=colors.map(paletteVars);
+ const gradient=values=>"linear-gradient("+direction+"deg,"+values.join(",")+")";
+ const blend=values=>values.reduce((a,b,i)=>"color-mix(in srgb,"+a+"," + b+" "+100/(i+1)+"%)");
+ const joined=key=>gradient(stops.map(p=>p[key]));
+ const defs={
+  bg:gradient(colors.map(k=>palettes[k][6])),run:joined("accent"),secondary:joined("tile"),
+  ...Object.fromEntries(["star","tile","line","panel","accent"].map(key=>[key,blend(stops.map(p=>p[key]))]))
+ };
+ const style=document.createElement("style");
+ style.textContent='html[data-aq-fade="fixed"][data-aq-next]{'+
+  Object.entries(defs).map(([key,v])=>"--aq-from-"+key+":"+v).join(";")+
+  ";--aq-static-panel:"+joined("panel")+";--aq-static-line:"+joined("star")+"}";
+ document.head.append(style);
+ html.dataset.aqStops=colors.join(" ");
+ html.dataset.aqAngle=String(direction);
+ html.dataset.aqNext=colors[colors.length-1];
+ html.dataset.aqFade="fixed";
+ return ()=>{
+  style.remove();
+  for(const key of ["aqStops","aqAngle","aqNext","aqFade"])delete html.dataset[key];
+ };
+}
 function cycleThemes(settings,html){
- const {colors,duration,directional,direction}=settings;
- const period=duration*1000+1000,epoch=performance.now();
+ if(!settings.animateFade)return fixedTheme(settings,html);
+ const {colors,directional,direction}=settings;
+ let period=settings.duration*1000+1000,epoch=performance.now();
  let timer,frame,parts=[],last=0;
  function clear(){
-  for(const {el} of parts)for(const prop of ["--aq-front","--aq-back","--aq-blend"])el.style.removeProperty(prop);
+  for(const {el} of parts)for(const prop of ["--aq-front","--aq-back","--aq-blend","--aq-scroll"])el.style.removeProperty(prop);
   parts=[];last=0;
  }
  function paint(){
-  const time=performance.now()-epoch,phase=time%period,index=Math.floor(time/period)%colors.length;
+  const now=performance.now(),time=now-epoch,cycle=Math.floor(time/period),index=cycle%colors.length;
+  let phase=time%period;
+  // Preserve the current palette pair and interpolation when dragging the speed control.
+  const nextPeriod=settings.duration*1000+1000;
+  if(period!==nextPeriod){
+   if(phase>1000)phase=1000+(phase-1000)*(nextPeriod-1000)/(period-1000);
+   period=nextPeriod;
+   epoch=now-cycle*period-phase;
+  }
   const from=colors[index],to=colors[(index+1)%colors.length];
   if(html.dataset.aqTheme!==from)html.dataset.aqTheme=from;
   if(html.dataset.aqNext!==to){
@@ -477,20 +521,27 @@ function cycleThemes(settings,html){
   }
   if(!last||time-last>200){
    clear();last=time;
-   for(const root of document.querySelectorAll(".aq-hero,.aq-options,a[data-aq-nav],button.aq-companion-toggle"))
+   for(const root of document.querySelectorAll("#aq-companion,.aq-hero,.aq-options,a[data-aq-nav],button.aq-companion-toggle,.aq-inline :is(.aq-btn-primary,.aq-btn-claim,.aq-btn-wait)"))
     if(root.getClientRects().length)parts.push(...projectFade(root,direction));
   }
   const u=(1-Math.cos(Math.PI*(phase-1000)/(period-1000)))/2;
-  for(const {el,offset,scale} of parts){
+  for(const {el,offset,scale,travel,thumb} of parts){
    const end=directional?(u*155*scale-offset*100):u*100;
    // Mask stops can extend beyond the element. Color weights must stay within 0–100%.
-   const blend=directional?(end-50)*100/(55*scale):end;
+   const center=50+travel*100*((settings.duration-.5)/5.5-.5);
+   const blend=directional?(end-center)*100/(55*scale):end;
    el.style.setProperty("--aq-blend",Math.min(100,Math.max(0,blend)).toFixed(2)+"%");
+   if(thumb!==undefined){
+    const value=directional?(end-thumb)*100/(55*scale):end;
+    el.style.setProperty("--aq-scroll",Math.max(0,Math.min(100,value)).toFixed(2)+"%");
+   }
+   contourFades.get(el)?.(from,to,u,directional?direction:null,now);
    el.style.setProperty("--aq-front",end.toFixed(2)+"%");
    el.style.setProperty("--aq-back",(end-55*scale).toFixed(2)+"%");
   }
   frame=window.requestAnimationFrame(paint);
  }
+ function invalidate(){last=0}
  function visibility(){
   clearTimeout(timer);window.cancelAnimationFrame(frame);
   if(!document.hidden)paint();
@@ -498,14 +549,17 @@ function cycleThemes(settings,html){
  html.dataset.aqAngle=String(direction);
  html.dataset.aqFade=directional?"directional":"uniform";
  document.addEventListener("visibilitychange",visibility);
+ document.addEventListener("scroll",invalidate,true);
  paint();
  return ()=>{
   document.removeEventListener("visibilitychange",visibility);
+  document.removeEventListener("scroll",invalidate,true);
   clearTimeout(timer);window.cancelAnimationFrame(frame);clear();
   delete html.dataset.aqFade;delete html.dataset.aqNext;
   delete html.dataset.aqAngle;
  };
 }
+const contourFades=new WeakMap();
 function mountContours(canvas){
  if(typeof ResizeObserver==="undefined"||typeof matchMedia==="undefined")return;
  const host=canvas.parentElement,ctx=canvas.getContext("2d");
@@ -515,9 +569,42 @@ function mountContours(canvas){
  const events=new AbortController();
  const listen=(target,type,fn)=>target.addEventListener(type,fn,{passive:true,signal:events.signal});
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+ const hues={lapis:[123,184,255],scarlet:[255,148,121],amethyst:[193,166,255],obsidian:[255,255,255]};
+ let wave=null,lastTint=0;
+ function colorLines(){
+  const {aqTheme,aqFade}=document.documentElement.dataset;
+  const from=hues[aqTheme]||hues.obsidian;
+  const next=aqFade&&wave?.from===aqTheme?wave:null;
+  let ink="rgb("+from+")";
+  if(aqFade==="fixed"){
+   const {aqAngle,aqStops}=document.documentElement.dataset;
+   const colors=aqStops.split(" ").map(k=>hues[k]||from);
+   const rad=Number(aqAngle)*Math.PI/180,x=Math.sin(rad),y=-Math.cos(rad);
+   const span=(Math.abs(x)*w+Math.abs(y)*h)/2;
+   ink=ctx.createLinearGradient(w/2-x*span,h/2-y*span,w/2+x*span,h/2+y*span);
+   colors.forEach((v,i)=>ink.addColorStop(i/(colors.length-1),"rgb("+v+")"));
+  }else if(next){
+   const to=hues[next.to]||from;
+   if(next.angle===null)ink="rgb("+from.map((v,i)=>Math.round(v+(to[i]-v)*next.u))+")";
+   else{
+    const rad=next.angle*Math.PI/180,x=Math.sin(rad),y=-Math.cos(rad);
+    const span=Math.abs(x)*w+Math.abs(y)*h;
+    const edge=(1.55*next.u-.5)*span,tail=edge-.55*span;
+    ink=ctx.createLinearGradient(w/2+x*tail,h/2+y*tail,w/2+x*edge,h/2+y*edge);
+    ink.addColorStop(0,"rgb("+to+")");ink.addColorStop(1,"rgb("+from+")");
+   }
+  }
+  ctx.globalCompositeOperation="source-in";ctx.fillStyle=ink;ctx.fillRect(0,0,w,h);
+  ctx.globalCompositeOperation="source-over";
+ }
+ contourFades.set(host,(from,to,u,angle,now)=>{
+  wave={from,to,u,angle};
+  if(!frame&&visible&&w&&h&&!disposed&&now-lastTint>=33){lastTint=now;draw(0)}
+ });
  let cursor=false,animated=false,tint="255,255,255";
  function preferences(){
   const {aqCursor,aqAnimated,aqTheme,aqFade}=document.documentElement.dataset;
+  wave=null;
   cursor=aqCursor===undefined?!reduced.matches:aqCursor==="true";
   animated=aqAnimated===undefined?!reduced.matches:aqAnimated==="true";
   tint=aqFade?"210,220,255":aqTheme==="lapis"?"93,164,255":aqTheme==="amethyst"?"192,160,255":aqTheme==="scarlet"?"255,115,82":"255,255,255";
@@ -597,7 +684,7 @@ function mountContours(canvas){
    g.addColorStop(.42,"rgba(255,255,255,"+(.135+.23*mouse.amount)+")");
    g.addColorStop(1,"rgba(255,255,255,.135)");ctx.strokeStyle=g;
   }
-  ctx.stroke();
+  ctx.stroke();colorLines();
  }
  function schedule(){
   const moving=mouse.inside
@@ -647,10 +734,7 @@ function mountContours(canvas){
  listen(window,"blur",leave);
  listen(document,"visibilitychange",()=>{leave();restart()});
  listen(reduced,"change",preferences);
- const prefs=new MutationObserver(records=>{
-  if(document.documentElement.dataset.aqFade&&records.every(r=>r.attributeName==="data-aq-theme"))return;
-  preferences();
- });
+ const prefs=new MutationObserver(preferences);
  prefs.observe(document.documentElement,{attributes:true,attributeFilter:["data-aq-cursor","data-aq-animated","data-aq-theme","data-aq-fade"]});
  preferences();
  const size=new ResizeObserver(()=>{if(!disposed)resize()});
@@ -662,7 +746,7 @@ function mountContours(canvas){
  });
  visibility.observe(host);
  return ()=>{
-  disposed=true;prefs.disconnect();events.abort();size.disconnect();visibility.disconnect();cancelAnimationFrame(frame);frame=0;
+  disposed=true;contourFades.delete(host);prefs.disconnect();events.abort();size.disconnect();visibility.disconnect();cancelAnimationFrame(frame);frame=0;
  };
 }
 
@@ -990,6 +1074,77 @@ html[data-aq-fade="directional"][data-aq-next] button.aq-companion-toggle>.aq-st
  mask-image:linear-gradient(var(--aq-angle),black var(--aq-back),transparent var(--aq-front));
 }
 
+/* Keep the palette swatches identifiable while the other controls follow the wave. */
+.aq-options .aq-palette :is(.aq-modes,.aq-arrows) button{--sw:var(--aq-from-star,#bebaff)}
+.aq-palette input[type=range]{
+ appearance:none;height:20px;margin:6px 0 0;background:transparent;
+ --aq-track:var(--aq-from-star,#bebaff);
+}
+.aq-palette input[type=range]::-webkit-slider-runnable-track{
+ height:6px;border-radius:6px;background:linear-gradient(to right,transparent var(--aq-level),#373742 var(--aq-level)),var(--aq-track)
+}
+.aq-palette input[type=range]::-webkit-slider-thumb{
+ appearance:none;width:16px;height:16px;margin-top:-5px;border-radius:50%;
+ background:var(--aq-control,var(--aq-from-star,#bebaff));border:2px solid white;box-shadow:0 1px 5px #0007
+}
+html[data-aq-fade][data-aq-next]{
+ :is(.aq-hero,.aq-options,.aq-inline) :is(button,input,select,.aq-legend span,.aq-filter-count,.aq-tile-btn){
+  --aq-control:color-mix(in srgb,var(--aq-to-star) var(--aq-blend,0%),var(--aq-from-star));
+  --aq-button:color-mix(in srgb,var(--aq-to-accent) var(--aq-blend,0%),var(--aq-from-accent));
+  --aq-tile:color-mix(in srgb,var(--aq-to-tile) var(--aq-blend,0%),var(--aq-from-tile));
+  transition:none
+ }
+ .aq-options .aq-palette :is(.aq-modes,.aq-arrows) button{--sw:var(--aq-control)}
+ .aq-options :is(.aq-legend span,.aq-filter-count){color:color-mix(in srgb,var(--aq-control) 60%,white)}
+ .aq-options :is(select,.aq-filter-count),.aq-hero :is(.aq-gear,.aq-update),.aq-options header button{
+  background-color:color-mix(in srgb,var(--aq-tile) 65%,#12121c);
+  border-color:color-mix(in srgb,var(--aq-control) 56%,transparent)
+ }
+ .aq-hero :is(.aq-gear,.aq-update):hover,.aq-options header button:hover,.aq-options select:hover{border-color:var(--aq-control);filter:brightness(1.2)}
+ .aq-options input[type=checkbox]{background:color-mix(in srgb,var(--aq-control) 14%,#393940)}
+ .aq-options input[type=checkbox]:checked{background:var(--aq-control)}
+ .aq-options input[type=checkbox]:checked::before{background:var(--aq-tile)}
+ .aq-palette input[type=range]{--aq-track:var(--aq-control)}
+ .aq-inline :is(.aq-btn-primary,.aq-btn-claim){background:var(--aq-button)!important;color:white!important;border-color:var(--aq-control)!important}
+ .aq-inline .aq-btn-wait{background:linear-gradient(90deg,var(--aq-button) var(--aq-progress,0%),var(--aq-tile) var(--aq-progress,0%))!important}
+ .aq-inline :is(.aq-btn-primary,.aq-btn-claim):enabled:hover{filter:brightness(1.15)}
+}
+html[data-aq-fade=directional][data-aq-next] .aq-palette input[type=range]{
+ --aq-track:linear-gradient(var(--aq-angle),var(--aq-to-star) var(--aq-back),var(--aq-from-star) var(--aq-front))
+}
+
+/* Scroll thumb and navigation use the same timeline as the surrounding panel. */
+html[data-aq-theme] :is(.aq-options .aq-fields,#aq-companion){
+ scrollbar-color:var(--aq-from-star,#aaa) transparent;
+ scrollbar-width:thin
+}
+html[data-aq-fade][data-aq-next]{
+ :is(.aq-options .aq-fields,#aq-companion){
+  scrollbar-color:color-mix(in srgb,var(--aq-to-star) var(--aq-scroll,var(--aq-blend,0%)),var(--aq-from-star)) transparent
+ }
+ :is(.aq-summary,.aq-fields,.aq-options .aq-visibility,.aq-options .aq-display,.aq-actions button,.aq-options footer .aq-update,a[data-aq-nav],#aq-companion){
+  --aq-edge:color-mix(in srgb,var(--aq-to-star) var(--aq-blend,0%),var(--aq-from-star))
+ }
+ .aq-summary,.aq-fields,.aq-options .aq-visibility,.aq-options .aq-display,.aq-summary>div+div,.aq-options label+label{
+  border-color:color-mix(in srgb,var(--aq-edge) 36%,transparent)
+ }
+ .aq-actions button,.aq-options footer .aq-update{border-color:color-mix(in srgb,var(--aq-edge) 78%,white)}
+ a[data-aq-nav],a[data-aq-nav][data-aq-current]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--aq-edge) 64%,transparent);transition:none}
+ a[data-aq-nav]:is(:hover,:focus-visible){box-shadow:inset 0 0 0 1px var(--aq-edge)}
+ a[data-aq-nav]>.aq-nav-logo{fill:color-mix(in srgb,var(--aq-edge) 33%,white)!important}
+}
+html:is([data-aq-fade="directional"],[data-aq-fade="fixed"])[data-aq-next] :is(.aq-hero,.aq-options,.aq-actions button,.aq-options footer .aq-update,a[data-aq-nav])::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;
+ background:var(--aq-static-line,linear-gradient(var(--aq-angle),var(--aq-to-star) var(--aq-back),var(--aq-from-star) var(--aq-front)));
+ mask:linear-gradient(black 0 0) content-box,linear-gradient(black 0 0);mask-composite:exclude;
+ opacity:.54
+}
+html[data-aq-fade="fixed"][data-aq-next]{
+ .aq-summary,.aq-fields{background:var(--aq-static-panel)}
+ .aq-options input[type=checkbox]:checked{background:var(--aq-static-line)}
+ .aq-inline :is(.aq-btn-primary,.aq-btn-claim){background:var(--aq-from-run)!important}
+}
+
 ${paletteCSS()}
 .aq-inline button{cursor:pointer;border:0;border-radius:8px;font:inherit;font-weight:600;line-height:18px;background:var(--brand-500,#5865f2);color:white}
 .aq-inline button:hover{filter:brightness(1.12)}
@@ -1134,7 +1289,7 @@ ${paletteCSS()}
             const colors=validColors(saved?.colors);
             this.settings.colors=colors.length?colors:[validColors([saved?.theme])[0]||"obsidian"];
             this.settings.theme=this.settings.colors[0];
-            for(const id of ["fade","directional","duration","direction"])
+            for(const id of ["fade","animateFade","directional","duration","direction"])
                 if(!validFadeField(id,this.settings[id]))this.settings[id]=DEFAULT_SETTINGS[id];
             const legacy=saved?.motion;
             const enabled=legacy==="on" || (legacy!=="off" && !(typeof matchMedia==="function" && matchMedia("(prefers-reduced-motion: reduce)").matches));
@@ -1200,8 +1355,8 @@ ${paletteCSS()}
             } else if (typeof value !== "boolean") return;
             if (this.settings[id]===value) return;
             this.settings[id]=value;
-            if(["colors","fade","directional","direction","duration"].includes(id)){
-                this._applyTheme();
+            if(["colors","fade","animateFade","directional","direction","duration"].includes(id)){
+                if(id!=="duration")this._applyTheme();
                 this._updateViews.forEach(refresh=>refresh());
             }
             if((id==="cursor"||id==="animated")&&this._running&&typeof document!=="undefined")

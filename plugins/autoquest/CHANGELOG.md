@@ -1,5 +1,11 @@
 # Versions
 
+## En développement
+
+- Ajout du dégradé fixe avec huit directions. Le mouvement des lignes et les effets du curseur restent indépendants.
+- Synchronisation des boutons, des interrupteurs, du curseur de durée, du raccourci de navigation, des barres de défilement et des contours avec le fondu.
+- Le changement de durée conserve la progression du fondu en cours.
+
 ## 1.27.0
 
 - Nouveau thème **Lapis-lazuli** et sélection de plusieurs couleurs dans **Réglages → Thèmes**.

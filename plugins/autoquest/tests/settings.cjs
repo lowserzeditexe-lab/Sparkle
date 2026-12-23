@@ -24,7 +24,7 @@ assert.equal(starts,1);assert.equal(writes,3);choose("autoComplete",false);asser
 assert.equal(field("hideAds").props.checked,true);choose("hideAds",false);choose("hideXbox",true);choose("hideClaimed",true);choose("hideUnsupported",true);choose("notifications",false);choose("autoUpdate",false);
 p._setPreference("theme","scarlet");p._setPreference("theme","invalid");choose("companion",false);
 choose("cursor",false);choose("animated",false);choose("animated",true);choose("cursor","invalid");
-assert.deepEqual(saved,{cursor:false,animated:true,theme:"scarlet",colors:["scarlet"],fade:true,directional:true,duration:2,direction:90,companion:false,maxConcurrent:7,questOrder:"discord",hideXbox:true,hideClaimed:true,hideUnsupported:true,hideAds:false,notifications:false,autoComplete:false,autoUpdate:false});
+assert.deepEqual(saved,{cursor:false,animated:true,theme:"scarlet",colors:["scarlet"],fade:true,animateFade:true,directional:true,duration:2,direction:90,companion:false,maxConcurrent:7,questOrder:"discord",hideXbox:true,hideClaimed:true,hideUnsupported:true,hideAds:false,notifications:false,autoComplete:false,autoUpdate:false});
 choose("questOrder","invalid");assert.equal(saved.questOrder,"discord");
 assert.equal(render()[1].props.children[1].props.value,7);
 p.loadSettings();assert.equal(p.settings.cursor,false);assert.equal(p.settings.animated,true);
@@ -33,7 +33,7 @@ for(const motion of ["on","off"]){
     assert.equal(p.settings.cursor,motion==="on");assert.equal(p.settings.animated,motion==="on");
 }
 saved={theme:"amethyst"};p.loadSettings();assert.deepEqual(p.settings.colors,["amethyst"]);
-p._setPreference("colors",["lapis","amethyst","lapis","bad"]);p._setPreference("direction",315);p._setPreference("duration",.5);
+p._setPreference("colors",["lapis","amethyst","lapis","bad"]);p._setPreference("animateFade",false);p._setPreference("direction",315);p._setPreference("duration",.5);
 p._setPreference("colors",[]);p._setPreference("duration",9);p._setPreference("direction",40);
-p.loadSettings();assert.deepEqual(p.settings.colors,["lapis","amethyst"]);assert.equal(p.settings.duration,.5);assert.equal(p.settings.direction,315);
+p.loadSettings();assert.deepEqual(p.settings.colors,["lapis","amethyst"]);assert.equal(p.settings.duration,.5);assert.equal(p.settings.direction,315);assert.equal(p.settings.animateFade,false);
 console.log("PASS settings, palettes, transitions, persistence and scheduler");

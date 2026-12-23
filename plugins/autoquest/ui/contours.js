@@ -1,3 +1,4 @@
+const contourFades=new WeakMap();
 function mountContours(canvas){
  if(typeof ResizeObserver==="undefined"||typeof matchMedia==="undefined")return;
  const host=canvas.parentElement,ctx=canvas.getContext("2d");
@@ -7,9 +8,42 @@ function mountContours(canvas){
  const events=new AbortController();
  const listen=(target,type,fn)=>target.addEventListener(type,fn,{passive:true,signal:events.signal});
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+ const hues={lapis:[123,184,255],scarlet:[255,148,121],amethyst:[193,166,255],obsidian:[255,255,255]};
+ let wave=null,lastTint=0;
+ function colorLines(){
+  const {aqTheme,aqFade}=document.documentElement.dataset;
+  const from=hues[aqTheme]||hues.obsidian;
+  const next=aqFade&&wave?.from===aqTheme?wave:null;
+  let ink="rgb("+from+")";
+  if(aqFade==="fixed"){
+   const {aqAngle,aqStops}=document.documentElement.dataset;
+   const colors=aqStops.split(" ").map(k=>hues[k]||from);
+   const rad=Number(aqAngle)*Math.PI/180,x=Math.sin(rad),y=-Math.cos(rad);
+   const span=(Math.abs(x)*w+Math.abs(y)*h)/2;
+   ink=ctx.createLinearGradient(w/2-x*span,h/2-y*span,w/2+x*span,h/2+y*span);
+   colors.forEach((v,i)=>ink.addColorStop(i/(colors.length-1),"rgb("+v+")"));
+  }else if(next){
+   const to=hues[next.to]||from;
+   if(next.angle===null)ink="rgb("+from.map((v,i)=>Math.round(v+(to[i]-v)*next.u))+")";
+   else{
+    const rad=next.angle*Math.PI/180,x=Math.sin(rad),y=-Math.cos(rad);
+    const span=Math.abs(x)*w+Math.abs(y)*h;
+    const edge=(1.55*next.u-.5)*span,tail=edge-.55*span;
+    ink=ctx.createLinearGradient(w/2+x*tail,h/2+y*tail,w/2+x*edge,h/2+y*edge);
+    ink.addColorStop(0,"rgb("+to+")");ink.addColorStop(1,"rgb("+from+")");
+   }
+  }
+  ctx.globalCompositeOperation="source-in";ctx.fillStyle=ink;ctx.fillRect(0,0,w,h);
+  ctx.globalCompositeOperation="source-over";
+ }
+ contourFades.set(host,(from,to,u,angle,now)=>{
+  wave={from,to,u,angle};
+  if(!frame&&visible&&w&&h&&!disposed&&now-lastTint>=33){lastTint=now;draw(0)}
+ });
  let cursor=false,animated=false,tint="255,255,255";
  function preferences(){
   const {aqCursor,aqAnimated,aqTheme,aqFade}=document.documentElement.dataset;
+  wave=null;
   cursor=aqCursor===undefined?!reduced.matches:aqCursor==="true";
   animated=aqAnimated===undefined?!reduced.matches:aqAnimated==="true";
   tint=aqFade?"210,220,255":aqTheme==="lapis"?"93,164,255":aqTheme==="amethyst"?"192,160,255":aqTheme==="scarlet"?"255,115,82":"255,255,255";
@@ -89,7 +123,7 @@ function mountContours(canvas){
    g.addColorStop(.42,"rgba(255,255,255,"+(.135+.23*mouse.amount)+")");
    g.addColorStop(1,"rgba(255,255,255,.135)");ctx.strokeStyle=g;
   }
-  ctx.stroke();
+  ctx.stroke();colorLines();
  }
  function schedule(){
   const moving=mouse.inside
@@ -139,10 +173,7 @@ function mountContours(canvas){
  listen(window,"blur",leave);
  listen(document,"visibilitychange",()=>{leave();restart()});
  listen(reduced,"change",preferences);
- const prefs=new MutationObserver(records=>{
-  if(document.documentElement.dataset.aqFade&&records.every(r=>r.attributeName==="data-aq-theme"))return;
-  preferences();
- });
+ const prefs=new MutationObserver(preferences);
  prefs.observe(document.documentElement,{attributes:true,attributeFilter:["data-aq-cursor","data-aq-animated","data-aq-theme","data-aq-fade"]});
  preferences();
  const size=new ResizeObserver(()=>{if(!disposed)resize()});
@@ -154,7 +185,7 @@ function mountContours(canvas){
  });
  visibility.observe(host);
  return ()=>{
-  disposed=true;prefs.disconnect();events.abort();size.disconnect();visibility.disconnect();cancelAnimationFrame(frame);frame=0;
+  disposed=true;contourFades.delete(host);prefs.disconnect();events.abort();size.disconnect();visibility.disconnect();cancelAnimationFrame(frame);frame=0;
  };
 }
 
