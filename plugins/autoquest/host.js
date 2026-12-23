@@ -2,7 +2,7 @@
  * @name AutoQuest
  * @author 999none
  * @description AutoQuest integration for BDVencord with an embedded Rust/WebAssembly core. Based on aamiaa’s quest script.
- * @version 1.26.0
+ * @version 1.26.1
  */
 
 module.exports = (() => {
@@ -11,7 +11,7 @@ module.exports = (() => {
      * ================================================================ */
     const META = {
         name: "AutoQuest",
-        version: "1.26.0",
+        version: "1.26.1",
         description: "Automatically completes Discord quests (aligned with aamiaa gist rev de novembre 2025, video-progress sleep-first pattern).",
         github: "https://github.com/lowserzeditexe-lab/Sparkle",
         updateCheckUrl: "https://api.github.com/repos/lowserzeditexe-lab/Sparkle/releases/latest"
@@ -21,6 +21,8 @@ module.exports = (() => {
 
     const DEFAULT_SETTINGS = {
         theme: "obsidian",
+        cursor: true,
+        animated: true,
         companion: true,
         autoComplete: false,
         notifications: true,
@@ -503,7 +505,7 @@ module.exports = (() => {
             clearTimeout(this._scanTimer);
             this._closeSettings();
             this._removeCompanion();
-            if(typeof document!=="undefined"&&document.documentElement?.dataset)delete document.documentElement.dataset.aqTheme;
+            if(typeof document!=="undefined"&&document.documentElement?.dataset){delete document.documentElement.dataset.aqTheme;delete document.documentElement.dataset.aqCursor;delete document.documentElement.dataset.aqAnimated;}
             this._clearNavBrand();
             this._unmountPage();
 
@@ -525,6 +527,10 @@ module.exports = (() => {
             const saved = BdApi.Data.load(META.name, "settings");
             this.settings = { ...DEFAULT_SETTINGS, ...saved };
             if (!["obsidian","amethyst","scarlet"].includes(this.settings.theme)) this.settings.theme="obsidian";
+            const legacy=saved?.motion;
+            const enabled=legacy==="on" || (legacy!=="off" && !(typeof matchMedia==="function" && matchMedia("(prefers-reduced-motion: reduce)").matches));
+            for(const key of ["cursor","animated"])if(typeof saved?.[key]!=="boolean")this.settings[key]=enabled;
+            delete this.settings.motion;
             if(typeof this.settings.companion!=="boolean")this.settings.companion=true;
             if (!["todo","claim","discord"].includes(this.settings.questOrder)) this.settings.questOrder="todo";
             this.settings.maxConcurrent = core.capacity(parseInt(this.settings.maxConcurrent, 10));
@@ -560,6 +566,10 @@ module.exports = (() => {
                     note:fr?"Les récompenses à réclamer restent visibles.":"Unclaimed rewards stay visible."},
                 {id:"theme",name:fr?"Thème":"Theme",note:fr?"Bannière, compagnon et réglages.":"Banner, companion and settings.",
                     options:[{value:"obsidian",label:fr?"Obsidienne":"Obsidian"},{value:"amethyst",label:fr?"Améthyste":"Amethyst"},{value:"scarlet",label:fr?"Écarlate":"Scarlet"}]},
+                {id:"cursor",name:fr?"Curseur":"Cursor",
+                    note:fr?"Les lignes suivent le curseur et ondulent au clic.":"Lines follow the cursor and ripple on click."},
+                {id:"animated",name:fr?"Animé":"Animated",
+                    note:fr?"Les lignes bougent en continu, même sans déplacer la souris.":"Lines move continuously, even when the pointer is still."},
                 {id:"companion",name:fr?"Compagnon AutoQuest":"AutoQuest companion",
                     note:fr?"Afficher l’étoile dans la barre d’outils de Discord.":"Show the star in the Discord toolbar."},
                 {id:"notifications",name:"Notifications",
@@ -580,7 +590,7 @@ module.exports = (() => {
             } else if (typeof value !== "boolean") return;
             if (this.settings[id]===value) return;
             this.settings[id]=value;
-            if(id==="theme")this._applyTheme();
+            if(id==="theme"||id==="cursor"||id==="animated")this._applyTheme();
             if(id==="companion"&&this._running&&typeof document!=="undefined")this._syncCompanion();
             this.saveSettings();
             if (id==="autoUpdate") value ? this._scheduleUpdates(500) : this._clearUpdate();
@@ -614,16 +624,20 @@ module.exports = (() => {
                     options?h("select",{...props,value,className:id==="questOrder"?"aq-sort":undefined},options.map(o=>h("option",{key:o.value,value:o.value},o.label))):
                     h("input",{...props,type:"checkbox",role:"switch",checked:!!value}));
             });
-            const visibility=fields.filter(row=>row.key.startsWith("hide"));
-            const rows=fields.filter(row=>!row.key.startsWith("hide"));
-            const enabled=visibility.filter(row=>this.settings[row.key]).length;
-            rows.splice(rows.findIndex(row=>row.key==="questOrder")+1,0,
-                h("details",{key:"display",className:"aq-display"},
-                    h("summary",null,
-                        h("span",null,fr?"Affichage":"Display",
-                            h("small",null,fr?"Publicités, Xbox, quêtes non prises en charge ou récupérées":"Ads, Xbox, unsupported and claimed quests")),
-                        h("span",{className:"aq-filter-count"},enabled+" / "+visibility.length)),
-                    h("div",{className:"aq-visibility"},visibility)));
+            const rows=[...fields];
+            function group(key,match,title,note){
+                const items=rows.filter(row=>match(row.key));
+                const count=items.filter(row=>row.props.children[1].props.checked).length;
+                rows.splice(rows.indexOf(items[0]),items.length,
+                    h("details",{key,className:"aq-display aq-"+key},
+                        h("summary",null,h("span",null,title,h("small",null,note)),
+                            h("span",{className:"aq-filter-count"},count+" / "+items.length)),
+                        h("div",{className:"aq-visibility"},items)));
+            }
+            group("filters",key=>key.startsWith("hide"),fr?"Affichage":"Display",
+                fr?"Publicités, Xbox, quêtes non prises en charge ou récupérées":"Ads, Xbox, unsupported and claimed quests");
+            group("animations",key=>key==="cursor"||key==="animated","Animations",
+                fr?"Curseur et mouvement du fond":"Cursor effects and background motion");
             return h("div",{className:"aq-options"+(close?"":" aq-bd")},
                 h(Contours),
                 h("header",null,
@@ -1287,11 +1301,19 @@ module.exports = (() => {
 
         _applyTheme() {
             if (typeof document!=="undefined" && this._running)
+            {
                 document.documentElement.dataset.aqTheme=this.settings.theme;
+                document.documentElement.dataset.aqCursor=String(this.settings.cursor);
+                document.documentElement.dataset.aqAnimated=String(this.settings.animated);
+            }
+        }
+
+        _onQuestPage() {
+            return /\/(?:quest-home|quests)(?:\/|$)/i.test(location.pathname) || /^(Quêtes|Quests)\b/i.test(document.title);
         }
 
         _syncCompanion() {
-            if (!this._running || !this.settings.companion) return this._removeCompanion();
+            if (!this._running || !this.settings.companion || this._onQuestPage()) return this._removeCompanion();
             if(this._companion&&!this._companion.isConnected)this._closeCompanion();
             const bar=document.querySelector('header [class*="toolbar_"],[class*="title_"] [class*="toolbar_"],[class^="toolbar_"]:has([aria-label="Inbox"],[aria-label="Boîte de réception"])');
             const parent=bar||document.body;
@@ -1316,7 +1338,7 @@ module.exports = (() => {
 
         _openCompanion() {
             const btn=this._companionButton;
-            if (!btn || this._companion) return;
+            if (!btn || this._companion || this._onQuestPage()) return;
             const panel=this._companion=document.createElement("div");
             panel.id="aq-companion";
             panel.tabIndex=-1;
@@ -1388,13 +1410,13 @@ module.exports = (() => {
             this.observer = new MutationObserver(records => {
                 if (this._navBrand && (!this._navBrand.logo.isConnected || !this._navBrand.canvas.isConnected)) scan();
                 if (!this._navBrand && records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches('a[href*="/quest"]')||n.querySelector('a[href*="/quest"]')))))scan();
-                if (!this._page && !/\/(?:quest-home|quests)(?:\/|$)/i.test(location.pathname) && !/^(Quêtes|Quests)\b/i.test(document.title)) return;
+                if (!this._page && !this._onQuestPage()) return;
                 if (records.some(r => !r.target.closest?.(".aq-page,.aq-inline"))) scan();
             });
             this.observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["data-quest-id","id","href"]});
             this._routeTimer = setInterval(() => {
                 if (this._navBrand && !this._navBrand.link.isConnected) this._clearNavBrand();
-                if(this.settings.companion && (!this._companionButton?.isConnected || this._companionButton.parentNode===document.body))this._syncCompanion();
+                if(this.settings.companion && (this._onQuestPage() ? this._companionButton : !this._companionButton?.isConnected || this._companionButton.parentNode===document.body))this._syncCompanion();
                 if (this._path !== location.pathname || this._page && !this._page.isConnected) scan();
             },750);
             scan();
@@ -1460,7 +1482,7 @@ module.exports = (() => {
             this._syncCompanion();
             this._syncNavBrand();
             this._path = location.pathname;
-            if (!/\/(?:quest-home|quests)(?:\/|$)/i.test(this._path) && !/^(Quêtes|Quests)\b/i.test(document.title)) return this._unmountPage();
+            if (!this._onQuestPage()) return this._unmountPage();
             const headings = [...document.querySelectorAll('h1,h2,h3,h4,[role="heading"],[class*="title_"],[class*="heading-"]')];
             const isTitle = text => /^(quêtes disponibles|available quests|quests available)$/i.test(text.trim());
             let title = headings.find(el => isTitle(el.textContent));

@@ -15,7 +15,7 @@
 
 Sparkle réunit des plugins qui ajoutent des fonctions directement aux écrans de Discord. Le premier, **AutoQuest**, transforme la page Quêtes en tableau de suivi. Tu y retrouves les objectifs en cours, les quêtes en attente et les récompenses disponibles.
 
-**Aujourd’hui**, [Sparkle Installer 1.2.4](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) détecte ton client Windows et installe AutoQuest 1.26.0 avec BDVencord ou BetterDiscord. Si le moteur sélectionné est déjà présent, laisse AutoQuest coché pour mettre à jour le plugin seul. Tu peux aussi installer AutoQuest manuellement.
+**Aujourd’hui**, [Sparkle Installer 1.2.5](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) détecte ton client Windows et installe AutoQuest 1.26.1 avec BDVencord ou BetterDiscord. Si le moteur sélectionné est déjà présent, laisse AutoQuest coché pour mettre à jour le plugin seul. Tu peux aussi installer AutoQuest manuellement.
 
 <p align="center">
   <img src="docs/home.png" width="48%" alt="Clients détectés par Sparkle Installer">
@@ -43,6 +43,8 @@ La roue dentée ouvre les réglages. Déplie **Affichage** pour gérer les quatr
 ### Compagnon et thèmes
 
 Clique sur l’étoile ✦ de la barre d’outils pour ouvrir le compagnon depuis un salon. Si la barre est absente, l’étoile se place en bas à droite. Le compagnon affiche les mêmes compteurs et commandes que la page Quêtes. Ferme-le avec **Échap**, un clic à l’extérieur ou un second clic sur l’étoile.
+
+Sur la page Quêtes, la bannière remplace le compagnon. Dans **Animations**, active **Curseur** pour faire réagir les lignes au passage de la souris et au clic, ou **Animé** pour les faire bouger en continu. Les deux options sont indépendantes.
 
 Dans les réglages, choisis **Obsidienne**, **Améthyste** ou **Écarlate**. Le thème s’applique immédiatement à la bannière, au compagnon et aux réglages. Désactive **Compagnon AutoQuest** pour masquer l’étoile.
 

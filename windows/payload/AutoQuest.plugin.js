@@ -2,7 +2,7 @@
  * @name AutoQuest
  * @author 999none
  * @description AutoQuest integration for BDVencord with an embedded Rust/WebAssembly core. Based on aamiaa’s quest script.
- * @version 1.26.0
+ * @version 1.26.1
  */
 
 module.exports = (() => {
@@ -11,7 +11,7 @@ module.exports = (() => {
      * ================================================================ */
     const META = {
         name: "AutoQuest",
-        version: "1.26.0",
+        version: "1.26.1",
         description: "Automatically completes Discord quests (aligned with aamiaa gist rev de novembre 2025, video-progress sleep-first pattern).",
         github: "https://github.com/lowserzeditexe-lab/Sparkle",
         updateCheckUrl: "https://api.github.com/repos/lowserzeditexe-lab/Sparkle/releases/latest"
@@ -21,6 +21,8 @@ module.exports = (() => {
 
     const DEFAULT_SETTINGS = {
         theme: "obsidian",
+        cursor: true,
+        animated: true,
         companion: true,
         autoComplete: false,
         notifications: true,
@@ -378,19 +380,28 @@ module.exports = (() => {
  const events=new AbortController();
  const listen=(target,type,fn)=>target.addEventListener(type,fn,{passive:true,signal:events.signal});
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+ let cursor=false,animated=false,tint="255,255,255";
+ function preferences(){
+  const {aqCursor,aqAnimated,aqTheme}=document.documentElement.dataset;
+  cursor=aqCursor===undefined?!reduced.matches:aqCursor==="true";
+  animated=aqAnimated===undefined?!reduced.matches:aqAnimated==="true";
+  tint=aqTheme==="amethyst"?"192,160,255":aqTheme==="scarlet"?"255,115,82":"255,255,255";
+  mouse.inside=false;mouse.amount=0;rings.length=0;
+  restart();
+ }
  const mouse={x:0,y:0,tx:0,ty:0,amount:0,inside:false};
  const rings=[];
  let w,h,points=[],last=0,time=0,frame=0;
  function resize(){
   w=host.clientWidth;h=host.clientHeight;
-  if(!w||!h){cancelAnimationFrame(frame);return}
+  if(!w||!h){cancelAnimationFrame(frame);frame=0;return}
   const ratio=Math.min(2,devicePixelRatio);
   canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
   ctx.setTransform(ratio,0,0,ratio,0,0);ctx.lineWidth=compact?1:.9;ctx.lineJoin="round";
   points=[];
   // Keep the original contours, with enough vertices for smooth local bends.
   for(const [x,y,a,b,phase] of [[-.04,.08,.56,.63,1],[1.04,.97,.65,.66,3.8],[.97,-.21,.38,.49,2],[.07,1.15,.42,.48,5]]){
-   const levels=compact?10:38;
+   const levels=compact?11:38;
    for(let i=1;i<=levels;i++){
     const u=i/levels,n=Math.ceil(2*Math.PI*Math.max(a*w,b*h)*u/6)+60;
     let start=true;
@@ -412,53 +423,77 @@ module.exports = (() => {
   mouse.x+=(mouse.tx-mouse.x)*ease;mouse.y+=(mouse.ty-mouse.y)*ease;
   mouse.amount+=(Number(mouse.inside)-mouse.amount)*(1-Math.exp(-dt*7));
   while(rings.length && time-rings[0].at>1.35)rings.shift();
-  const t=reduced.matches?0:time,active=!reduced.matches&&mouse.amount>.002;
-  ctx.clearRect(0,0,w,h);ctx.beginPath();
+  const t=animated?time*1.65:0,active=cursor&&mouse.amount>.002;
+  const radius=compact?70:Math.min(220,Math.max(112,w*.32));
+  ctx.clearRect(0,0,w,h);
+  if(active){
+   const halo=ctx.createRadialGradient(mouse.x,mouse.y,0,mouse.x,mouse.y,radius);
+   halo.addColorStop(0,"rgba("+tint+","+(.18*mouse.amount)+")");
+   halo.addColorStop(1,"rgba("+tint+",0)");
+   ctx.fillStyle=halo;ctx.fillRect(0,0,w,h);
+  }
+  ctx.beginPath();
   for(const p of points){
    let x=p.px+15*Math.sin(p.v*.7+t*.46)+7*Math.cos(p.s-t*.31);
    let y=p.py+13*Math.cos(p.s*.8+t*.4)+9*Math.sin(p.v-t*.33);
+   if(!compact){
+    x+=7*Math.sin(p.py*.018+t*.82);
+    y+=6*Math.sin(p.px*.016-t*.71);
+   }
    if(compact){y=p.py+(y-p.py)*.22;x=p.px+(x-p.px)*.44}
    if(active){
-    const dx=x-mouse.x,dy=y-mouse.y,q=1-(dx*dx+dy*dy)/(compact?3600:36100);
-    if(q>0){const push=q*q*q*.65*mouse.amount;x+=dx*push;y+=dy*push}
+    const dx=x-mouse.x,dy=y-mouse.y,q=1-(dx*dx+dy*dy)/(radius*radius);
+    if(q>0){const push=q*q*q*.96*mouse.amount;x+=dx*push;y+=dy*push}
    }
    for(const ring of rings){
     const age=time-ring.at,dx=x-ring.x,dy=y-ring.y,d=Math.sqrt(dx*dx+dy*dy);
-    const k=(d-age*285)/58;
+    const k=(d-age*335)/58;
     if(d>0&&Math.abs(k)<1){
-     const f=14*(1-age/1.35)*(1-k*k)**2/Math.max(32,d);
+     const f=compact?5*(1-age/1.35)*(1-k*k)**2/Math.max(18,d):19*(1-age/1.35)*(1-k*k)**2/Math.max(32,d);
      x+=dx*f;y+=dy*f;
     }
    }
    if(p.start)ctx.moveTo(x,y);else ctx.lineTo(x,y);
   }
-  ctx.strokeStyle="rgba(255,255,255,.105)";
+  ctx.strokeStyle="rgba(255,255,255,.135)";
   if(active){
-   const g=ctx.createRadialGradient(mouse.x,mouse.y,0,mouse.x,mouse.y,compact?72:190);
-   g.addColorStop(0,"rgba(255,255,255,"+(.105+.38*mouse.amount)+")");
-   g.addColorStop(.42,"rgba(255,255,255,"+(.105+.18*mouse.amount)+")");
-   g.addColorStop(1,"rgba(255,255,255,.105)");ctx.strokeStyle=g;
+   const g=ctx.createRadialGradient(mouse.x,mouse.y,0,mouse.x,mouse.y,radius);
+   g.addColorStop(0,"rgba(255,255,255,"+(.135+.49*mouse.amount)+")");
+   g.addColorStop(.42,"rgba(255,255,255,"+(.135+.23*mouse.amount)+")");
+   g.addColorStop(1,"rgba(255,255,255,.135)");ctx.strokeStyle=g;
   }
   ctx.stroke();
  }
+ function schedule(){
+  const moving=mouse.inside
+   ? mouse.amount<.999 || Math.abs(mouse.tx-mouse.x)+Math.abs(mouse.ty-mouse.y)>.05
+   : mouse.amount>.002;
+  if(!frame&&!disposed&&visible&&!document.hidden&&w&&h&&(animated||(cursor&&(moving||rings.length))))
+   frame=requestAnimationFrame(tick);
+ }
  function tick(now){
+  frame=0;
   const delta=now-last;
   if(delta>=(mouse.inside||rings.length?15:compact?65:33)){draw(Math.min(.06,delta/1000));last=now}
-  frame=requestAnimationFrame(tick);
+  schedule();
  }
  function restart(){
-  cancelAnimationFrame(frame);last=performance.now();
+  cancelAnimationFrame(frame);frame=0;last=performance.now();
   if(disposed||document.hidden||!visible||!w||!h)return;
-  draw(0);if(!reduced.matches)frame=requestAnimationFrame(tick);
+  draw(0);schedule();
  }
  function follow(e){
+  if(!cursor)return;
   const rect=canvas.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
   mouse.tx=(e.clientX-rect.left)*w/rect.width;mouse.ty=(e.clientY-rect.top)*h/rect.height;
   if(mouse.amount<.01){mouse.x=mouse.tx;mouse.y=mouse.ty}
-  mouse.inside=true;
+  mouse.inside=true;schedule();
  }
- function leave(){mouse.inside=false}
+ function leave(){mouse.inside=false;schedule()}
+ listen(host,"pointerenter",follow);
  listen(host,"pointermove",e=>{
+  if(!cursor)return;
   follow(e);
   const btn=e.target.closest?.("button");
   if(btn&&host.contains(btn)){
@@ -468,15 +503,18 @@ module.exports = (() => {
   }
  });
  listen(host,"pointerdown",e=>{
-  if(reduced.matches||e.button!==0)return;
+  if(!cursor||e.button!==0)return;
   follow(e);if(rings.length>=3)rings.shift();
-  rings.push({x:mouse.tx,y:mouse.ty,at:time});
+  rings.push({x:mouse.tx,y:mouse.ty,at:time});schedule();
  });
  listen(host,"pointerup",e=>{if(e.pointerType!=="mouse")leave()});
  listen(host,"pointerleave",leave);
  listen(window,"blur",leave);
  listen(document,"visibilitychange",()=>{leave();restart()});
- listen(reduced,"change",()=>{rings.length=0;restart()});
+ listen(reduced,"change",preferences);
+ const prefs=new MutationObserver(preferences);
+ prefs.observe(document.documentElement,{attributes:true,attributeFilter:["data-aq-cursor","data-aq-animated","data-aq-theme"]});
+ preferences();
  const size=new ResizeObserver(()=>{if(!disposed)resize()});
  size.observe(host);
  const visibility=new IntersectionObserver(([entry])=>{
@@ -486,7 +524,7 @@ module.exports = (() => {
  });
  visibility.observe(host);
  return ()=>{
-  disposed=true;events.abort();size.disconnect();visibility.disconnect();cancelAnimationFrame(frame);
+  disposed=true;prefs.disconnect();events.abort();size.disconnect();visibility.disconnect();cancelAnimationFrame(frame);frame=0;
  };
 }
 
@@ -517,7 +555,7 @@ function Contours(){
  background:#101010;border:1px solid #343434;border-radius:20px;color-scheme:dark;
 }
 .aq-hero *,.aq-options *{box-sizing:border-box}
-canvas.aq-contours{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;mask-image:radial-gradient(ellipse 66% 64%,#0001 18%,#000 85%)}
+canvas.aq-contours{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;mask-image:radial-gradient(ellipse 66% 64%,#0007 18%,#000 85%)}
 .aq-hero{display:flex;align-items:center;justify-content:space-between;gap:3cqw;padding:24px 4cqw;min-height:clamp(272px,34cqw,362px)}
 .aq-main{display:flex;flex-direction:column;align-items:flex-start;gap:26px;min-width:0}
 .aq-brand{width:min(46cqw,430px);color:#f4f4f4}
@@ -531,7 +569,7 @@ canvas.aq-contours{position:absolute;inset:0;width:100%;height:100%;z-index:-1;p
 }
 .aq-actions .aq-run{background:#242424;color:#fff;border-color:#525252}
 .aq-hero button:enabled:hover,.aq-options button:hover,.aq-options select:hover{border-color:#777;color:white;background-color:#272727}
-.aq-hero button:enabled:hover,.aq-options button:hover{background-image:radial-gradient(120px circle at var(--aq-x,50%) var(--aq-y,50%),#ffffff17,transparent)}
+[data-aq-cursor=true] :is(.aq-hero button:enabled:hover,.aq-options button:hover){background-image:radial-gradient(120px circle at var(--aq-x,50%) var(--aq-y,50%),#ffffff17,transparent)}
 .aq-hero button:disabled{opacity:.59;cursor:default}
 .aq-hero button:focus-visible,.aq-options :focus-visible{outline:2px solid #fff;outline-offset:3px}
 .aq-hero button svg,.aq-options button svg{width:18px;height:18px;flex:none}
@@ -565,14 +603,14 @@ dialog.aq-shade{position:fixed;inset:0;box-sizing:border-box;width:100vw;height:
 dialog.aq-shade[open]{display:grid;place-items:center}
 dialog.aq-shade::backdrop{background:#0007;backdrop-filter:blur(8px)}
 .aq-options{width:min(640px,calc(100vw - 32px));max-height:calc(100dvh - 32px);display:flex;flex-direction:column;padding:0 clamp(14px,3vw,30px);box-shadow:0 14px 58px #0005;container-type:inline-size}
-.aq-options canvas{opacity:.85;mask-image:linear-gradient(#000,#0002 32%,#0002 72%,#000)}
+.aq-options canvas{opacity:.85;mask-image:linear-gradient(#000,#000a 32%,#000a 72%,#000)}
 .aq-options header{flex:none;min-height:clamp(68px,13dvh,100px)}
 .aq-options header>div{display:flex;align-items:center;gap:12px}
 .aq-options header svg.aq-star{width:31px;height:38px;fill:currentColor}
 .aq-options strong{display:block;font:650 28px/1.1 AQInstrument,sans-serif;letter-spacing:-.05em}
 .aq-options small{display:block;color:#aaa;font:400 13px/1.3 AQInstrument,sans-serif;margin-top:3px}
 .aq-options header small{font-size:14px}
-.aq-fields{background:#161616ed;border-radius:14px;border:1px solid #303030;padding:0 20px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#555 transparent}
+.aq-fields{background:#161616c4;border-radius:14px;border:1px solid #303030;padding:0 20px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#555 transparent}
 .aq-options label{min-height:clamp(58px,9dvh,72px);padding:11px 0;font-weight:550;letter-spacing:-.012em;cursor:pointer;overflow-wrap:anywhere}
 .aq-options label+label{border-top:1px solid #2d2d2d}
 .aq-options label small{letter-spacing:normal}
@@ -649,7 +687,7 @@ html[data-aq-theme="amethyst"] {
 .aq-options .aq-star{color:#d7caff;filter:drop-shadow(0 0 10px #9f82ff)}
 .aq-options strong,.aq-fields,.aq-options header{color:#f9f8ff}
 .aq-options small,.aq-options footer{color:#bdb7db}
-.aq-fields{background:#110e29f0;border-color:#b5a3ff3b;scrollbar-color:#625497 transparent}
+.aq-fields{background:#110e29ca;border-color:#b5a3ff3b;scrollbar-color:#625497 transparent}
 .aq-display,.aq-display+label,.aq-options label+label{border-color:#b8acff22}
 .aq-options select,.aq-filter-count{background:#292251;border-color:#6654aa;color:#e0d9ff}
 .aq-options input[type=checkbox]{background:#423b61}
@@ -685,7 +723,7 @@ html[data-aq-theme="scarlet"] {
 .aq-options .aq-star{color:#ffdfce;filter:drop-shadow(0 0 10px #ff5f31)}
 .aq-options strong,.aq-fields,.aq-options header{color:#fff9f6}
 .aq-options small,.aq-options footer{color:#d7bcb8}
-.aq-fields{background:#1e0e10f0;border-color:#ff99823b;scrollbar-color:#9d443e transparent}
+.aq-fields{background:#1e0e10ca;border-color:#ff99823b;scrollbar-color:#9d443e transparent}
 .aq-display,.aq-display+label,.aq-options label+label{border-color:#ffc0b222}
 .aq-options select,.aq-filter-count{background:#431c1a;border-color:#93483a;color:#ffe6df}
 .aq-options input[type=checkbox]{background:#593b3a}
@@ -822,7 +860,7 @@ html[data-aq-theme="scarlet"] {
             clearTimeout(this._scanTimer);
             this._closeSettings();
             this._removeCompanion();
-            if(typeof document!=="undefined"&&document.documentElement?.dataset)delete document.documentElement.dataset.aqTheme;
+            if(typeof document!=="undefined"&&document.documentElement?.dataset){delete document.documentElement.dataset.aqTheme;delete document.documentElement.dataset.aqCursor;delete document.documentElement.dataset.aqAnimated;}
             this._clearNavBrand();
             this._unmountPage();
 
@@ -844,6 +882,10 @@ html[data-aq-theme="scarlet"] {
             const saved = BdApi.Data.load(META.name, "settings");
             this.settings = { ...DEFAULT_SETTINGS, ...saved };
             if (!["obsidian","amethyst","scarlet"].includes(this.settings.theme)) this.settings.theme="obsidian";
+            const legacy=saved?.motion;
+            const enabled=legacy==="on" || (legacy!=="off" && !(typeof matchMedia==="function" && matchMedia("(prefers-reduced-motion: reduce)").matches));
+            for(const key of ["cursor","animated"])if(typeof saved?.[key]!=="boolean")this.settings[key]=enabled;
+            delete this.settings.motion;
             if(typeof this.settings.companion!=="boolean")this.settings.companion=true;
             if (!["todo","claim","discord"].includes(this.settings.questOrder)) this.settings.questOrder="todo";
             this.settings.maxConcurrent = core.capacity(parseInt(this.settings.maxConcurrent, 10));
@@ -879,6 +921,10 @@ html[data-aq-theme="scarlet"] {
                     note:fr?"Les récompenses à réclamer restent visibles.":"Unclaimed rewards stay visible."},
                 {id:"theme",name:fr?"Thème":"Theme",note:fr?"Bannière, compagnon et réglages.":"Banner, companion and settings.",
                     options:[{value:"obsidian",label:fr?"Obsidienne":"Obsidian"},{value:"amethyst",label:fr?"Améthyste":"Amethyst"},{value:"scarlet",label:fr?"Écarlate":"Scarlet"}]},
+                {id:"cursor",name:fr?"Curseur":"Cursor",
+                    note:fr?"Les lignes suivent le curseur et ondulent au clic.":"Lines follow the cursor and ripple on click."},
+                {id:"animated",name:fr?"Animé":"Animated",
+                    note:fr?"Les lignes bougent en continu, même sans déplacer la souris.":"Lines move continuously, even when the pointer is still."},
                 {id:"companion",name:fr?"Compagnon AutoQuest":"AutoQuest companion",
                     note:fr?"Afficher l’étoile dans la barre d’outils de Discord.":"Show the star in the Discord toolbar."},
                 {id:"notifications",name:"Notifications",
@@ -899,7 +945,7 @@ html[data-aq-theme="scarlet"] {
             } else if (typeof value !== "boolean") return;
             if (this.settings[id]===value) return;
             this.settings[id]=value;
-            if(id==="theme")this._applyTheme();
+            if(id==="theme"||id==="cursor"||id==="animated")this._applyTheme();
             if(id==="companion"&&this._running&&typeof document!=="undefined")this._syncCompanion();
             this.saveSettings();
             if (id==="autoUpdate") value ? this._scheduleUpdates(500) : this._clearUpdate();
@@ -933,16 +979,20 @@ html[data-aq-theme="scarlet"] {
                     options?h("select",{...props,value,className:id==="questOrder"?"aq-sort":undefined},options.map(o=>h("option",{key:o.value,value:o.value},o.label))):
                     h("input",{...props,type:"checkbox",role:"switch",checked:!!value}));
             });
-            const visibility=fields.filter(row=>row.key.startsWith("hide"));
-            const rows=fields.filter(row=>!row.key.startsWith("hide"));
-            const enabled=visibility.filter(row=>this.settings[row.key]).length;
-            rows.splice(rows.findIndex(row=>row.key==="questOrder")+1,0,
-                h("details",{key:"display",className:"aq-display"},
-                    h("summary",null,
-                        h("span",null,fr?"Affichage":"Display",
-                            h("small",null,fr?"Publicités, Xbox, quêtes non prises en charge ou récupérées":"Ads, Xbox, unsupported and claimed quests")),
-                        h("span",{className:"aq-filter-count"},enabled+" / "+visibility.length)),
-                    h("div",{className:"aq-visibility"},visibility)));
+            const rows=[...fields];
+            function group(key,match,title,note){
+                const items=rows.filter(row=>match(row.key));
+                const count=items.filter(row=>row.props.children[1].props.checked).length;
+                rows.splice(rows.indexOf(items[0]),items.length,
+                    h("details",{key,className:"aq-display aq-"+key},
+                        h("summary",null,h("span",null,title,h("small",null,note)),
+                            h("span",{className:"aq-filter-count"},count+" / "+items.length)),
+                        h("div",{className:"aq-visibility"},items)));
+            }
+            group("filters",key=>key.startsWith("hide"),fr?"Affichage":"Display",
+                fr?"Publicités, Xbox, quêtes non prises en charge ou récupérées":"Ads, Xbox, unsupported and claimed quests");
+            group("animations",key=>key==="cursor"||key==="animated","Animations",
+                fr?"Curseur et mouvement du fond":"Cursor effects and background motion");
             return h("div",{className:"aq-options"+(close?"":" aq-bd")},
                 h(Contours),
                 h("header",null,
@@ -1606,11 +1656,19 @@ html[data-aq-theme="scarlet"] {
 
         _applyTheme() {
             if (typeof document!=="undefined" && this._running)
+            {
                 document.documentElement.dataset.aqTheme=this.settings.theme;
+                document.documentElement.dataset.aqCursor=String(this.settings.cursor);
+                document.documentElement.dataset.aqAnimated=String(this.settings.animated);
+            }
+        }
+
+        _onQuestPage() {
+            return /\/(?:quest-home|quests)(?:\/|$)/i.test(location.pathname) || /^(Quêtes|Quests)\b/i.test(document.title);
         }
 
         _syncCompanion() {
-            if (!this._running || !this.settings.companion) return this._removeCompanion();
+            if (!this._running || !this.settings.companion || this._onQuestPage()) return this._removeCompanion();
             if(this._companion&&!this._companion.isConnected)this._closeCompanion();
             const bar=document.querySelector('header [class*="toolbar_"],[class*="title_"] [class*="toolbar_"],[class^="toolbar_"]:has([aria-label="Inbox"],[aria-label="Boîte de réception"])');
             const parent=bar||document.body;
@@ -1635,7 +1693,7 @@ html[data-aq-theme="scarlet"] {
 
         _openCompanion() {
             const btn=this._companionButton;
-            if (!btn || this._companion) return;
+            if (!btn || this._companion || this._onQuestPage()) return;
             const panel=this._companion=document.createElement("div");
             panel.id="aq-companion";
             panel.tabIndex=-1;
@@ -1707,13 +1765,13 @@ html[data-aq-theme="scarlet"] {
             this.observer = new MutationObserver(records => {
                 if (this._navBrand && (!this._navBrand.logo.isConnected || !this._navBrand.canvas.isConnected)) scan();
                 if (!this._navBrand && records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches('a[href*="/quest"]')||n.querySelector('a[href*="/quest"]')))))scan();
-                if (!this._page && !/\/(?:quest-home|quests)(?:\/|$)/i.test(location.pathname) && !/^(Quêtes|Quests)\b/i.test(document.title)) return;
+                if (!this._page && !this._onQuestPage()) return;
                 if (records.some(r => !r.target.closest?.(".aq-page,.aq-inline"))) scan();
             });
             this.observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["data-quest-id","id","href"]});
             this._routeTimer = setInterval(() => {
                 if (this._navBrand && !this._navBrand.link.isConnected) this._clearNavBrand();
-                if(this.settings.companion && (!this._companionButton?.isConnected || this._companionButton.parentNode===document.body))this._syncCompanion();
+                if(this.settings.companion && (this._onQuestPage() ? this._companionButton : !this._companionButton?.isConnected || this._companionButton.parentNode===document.body))this._syncCompanion();
                 if (this._path !== location.pathname || this._page && !this._page.isConnected) scan();
             },750);
             scan();
@@ -1779,7 +1837,7 @@ html[data-aq-theme="scarlet"] {
             this._syncCompanion();
             this._syncNavBrand();
             this._path = location.pathname;
-            if (!/\/(?:quest-home|quests)(?:\/|$)/i.test(this._path) && !/^(Quêtes|Quests)\b/i.test(document.title)) return this._unmountPage();
+            if (!this._onQuestPage()) return this._unmountPage();
             const headings = [...document.querySelectorAll('h1,h2,h3,h4,[role="heading"],[class*="title_"],[class*="heading-"]')];
             const isTitle = text => /^(quêtes disponibles|available quests|quests available)$/i.test(text.trim());
             let title = headings.find(el => isTitle(el.textContent));

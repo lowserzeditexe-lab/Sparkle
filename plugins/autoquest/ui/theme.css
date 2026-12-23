@@ -5,7 +5,7 @@
  background:#101010;border:1px solid #343434;border-radius:20px;color-scheme:dark;
 }
 .aq-hero *,.aq-options *{box-sizing:border-box}
-canvas.aq-contours{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;mask-image:radial-gradient(ellipse 66% 64%,#0001 18%,#000 85%)}
+canvas.aq-contours{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;mask-image:radial-gradient(ellipse 66% 64%,#0007 18%,#000 85%)}
 .aq-hero{display:flex;align-items:center;justify-content:space-between;gap:3cqw;padding:24px 4cqw;min-height:clamp(272px,34cqw,362px)}
 .aq-main{display:flex;flex-direction:column;align-items:flex-start;gap:26px;min-width:0}
 .aq-brand{width:min(46cqw,430px);color:#f4f4f4}
@@ -19,7 +19,7 @@ canvas.aq-contours{position:absolute;inset:0;width:100%;height:100%;z-index:-1;p
 }
 .aq-actions .aq-run{background:#242424;color:#fff;border-color:#525252}
 .aq-hero button:enabled:hover,.aq-options button:hover,.aq-options select:hover{border-color:#777;color:white;background-color:#272727}
-.aq-hero button:enabled:hover,.aq-options button:hover{background-image:radial-gradient(120px circle at var(--aq-x,50%) var(--aq-y,50%),#ffffff17,transparent)}
+[data-aq-cursor=true] :is(.aq-hero button:enabled:hover,.aq-options button:hover){background-image:radial-gradient(120px circle at var(--aq-x,50%) var(--aq-y,50%),#ffffff17,transparent)}
 .aq-hero button:disabled{opacity:.59;cursor:default}
 .aq-hero button:focus-visible,.aq-options :focus-visible{outline:2px solid #fff;outline-offset:3px}
 .aq-hero button svg,.aq-options button svg{width:18px;height:18px;flex:none}
@@ -53,14 +53,14 @@ dialog.aq-shade{position:fixed;inset:0;box-sizing:border-box;width:100vw;height:
 dialog.aq-shade[open]{display:grid;place-items:center}
 dialog.aq-shade::backdrop{background:#0007;backdrop-filter:blur(8px)}
 .aq-options{width:min(640px,calc(100vw - 32px));max-height:calc(100dvh - 32px);display:flex;flex-direction:column;padding:0 clamp(14px,3vw,30px);box-shadow:0 14px 58px #0005;container-type:inline-size}
-.aq-options canvas{opacity:.85;mask-image:linear-gradient(#000,#0002 32%,#0002 72%,#000)}
+.aq-options canvas{opacity:.85;mask-image:linear-gradient(#000,#000a 32%,#000a 72%,#000)}
 .aq-options header{flex:none;min-height:clamp(68px,13dvh,100px)}
 .aq-options header>div{display:flex;align-items:center;gap:12px}
 .aq-options header svg.aq-star{width:31px;height:38px;fill:currentColor}
 .aq-options strong{display:block;font:650 28px/1.1 AQInstrument,sans-serif;letter-spacing:-.05em}
 .aq-options small{display:block;color:#aaa;font:400 13px/1.3 AQInstrument,sans-serif;margin-top:3px}
 .aq-options header small{font-size:14px}
-.aq-fields{background:#161616ed;border-radius:14px;border:1px solid #303030;padding:0 20px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#555 transparent}
+.aq-fields{background:#161616c4;border-radius:14px;border:1px solid #303030;padding:0 20px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#555 transparent}
 .aq-options label{min-height:clamp(58px,9dvh,72px);padding:11px 0;font-weight:550;letter-spacing:-.012em;cursor:pointer;overflow-wrap:anywhere}
 .aq-options label+label{border-top:1px solid #2d2d2d}
 .aq-options label small{letter-spacing:normal}

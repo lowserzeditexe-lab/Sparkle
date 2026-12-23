@@ -7,19 +7,28 @@ function mountContours(canvas){
  const events=new AbortController();
  const listen=(target,type,fn)=>target.addEventListener(type,fn,{passive:true,signal:events.signal});
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+ let cursor=false,animated=false,tint="255,255,255";
+ function preferences(){
+  const {aqCursor,aqAnimated,aqTheme}=document.documentElement.dataset;
+  cursor=aqCursor===undefined?!reduced.matches:aqCursor==="true";
+  animated=aqAnimated===undefined?!reduced.matches:aqAnimated==="true";
+  tint=aqTheme==="amethyst"?"192,160,255":aqTheme==="scarlet"?"255,115,82":"255,255,255";
+  mouse.inside=false;mouse.amount=0;rings.length=0;
+  restart();
+ }
  const mouse={x:0,y:0,tx:0,ty:0,amount:0,inside:false};
  const rings=[];
  let w,h,points=[],last=0,time=0,frame=0;
  function resize(){
   w=host.clientWidth;h=host.clientHeight;
-  if(!w||!h){cancelAnimationFrame(frame);return}
+  if(!w||!h){cancelAnimationFrame(frame);frame=0;return}
   const ratio=Math.min(2,devicePixelRatio);
   canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
   ctx.setTransform(ratio,0,0,ratio,0,0);ctx.lineWidth=compact?1:.9;ctx.lineJoin="round";
   points=[];
   // Keep the original contours, with enough vertices for smooth local bends.
   for(const [x,y,a,b,phase] of [[-.04,.08,.56,.63,1],[1.04,.97,.65,.66,3.8],[.97,-.21,.38,.49,2],[.07,1.15,.42,.48,5]]){
-   const levels=compact?10:38;
+   const levels=compact?11:38;
    for(let i=1;i<=levels;i++){
     const u=i/levels,n=Math.ceil(2*Math.PI*Math.max(a*w,b*h)*u/6)+60;
     let start=true;
@@ -41,53 +50,77 @@ function mountContours(canvas){
   mouse.x+=(mouse.tx-mouse.x)*ease;mouse.y+=(mouse.ty-mouse.y)*ease;
   mouse.amount+=(Number(mouse.inside)-mouse.amount)*(1-Math.exp(-dt*7));
   while(rings.length && time-rings[0].at>1.35)rings.shift();
-  const t=reduced.matches?0:time,active=!reduced.matches&&mouse.amount>.002;
-  ctx.clearRect(0,0,w,h);ctx.beginPath();
+  const t=animated?time*1.65:0,active=cursor&&mouse.amount>.002;
+  const radius=compact?70:Math.min(220,Math.max(112,w*.32));
+  ctx.clearRect(0,0,w,h);
+  if(active){
+   const halo=ctx.createRadialGradient(mouse.x,mouse.y,0,mouse.x,mouse.y,radius);
+   halo.addColorStop(0,"rgba("+tint+","+(.18*mouse.amount)+")");
+   halo.addColorStop(1,"rgba("+tint+",0)");
+   ctx.fillStyle=halo;ctx.fillRect(0,0,w,h);
+  }
+  ctx.beginPath();
   for(const p of points){
    let x=p.px+15*Math.sin(p.v*.7+t*.46)+7*Math.cos(p.s-t*.31);
    let y=p.py+13*Math.cos(p.s*.8+t*.4)+9*Math.sin(p.v-t*.33);
+   if(!compact){
+    x+=7*Math.sin(p.py*.018+t*.82);
+    y+=6*Math.sin(p.px*.016-t*.71);
+   }
    if(compact){y=p.py+(y-p.py)*.22;x=p.px+(x-p.px)*.44}
    if(active){
-    const dx=x-mouse.x,dy=y-mouse.y,q=1-(dx*dx+dy*dy)/(compact?3600:36100);
-    if(q>0){const push=q*q*q*.65*mouse.amount;x+=dx*push;y+=dy*push}
+    const dx=x-mouse.x,dy=y-mouse.y,q=1-(dx*dx+dy*dy)/(radius*radius);
+    if(q>0){const push=q*q*q*.96*mouse.amount;x+=dx*push;y+=dy*push}
    }
    for(const ring of rings){
     const age=time-ring.at,dx=x-ring.x,dy=y-ring.y,d=Math.sqrt(dx*dx+dy*dy);
-    const k=(d-age*285)/58;
+    const k=(d-age*335)/58;
     if(d>0&&Math.abs(k)<1){
-     const f=14*(1-age/1.35)*(1-k*k)**2/Math.max(32,d);
+     const f=compact?5*(1-age/1.35)*(1-k*k)**2/Math.max(18,d):19*(1-age/1.35)*(1-k*k)**2/Math.max(32,d);
      x+=dx*f;y+=dy*f;
     }
    }
    if(p.start)ctx.moveTo(x,y);else ctx.lineTo(x,y);
   }
-  ctx.strokeStyle="rgba(255,255,255,.105)";
+  ctx.strokeStyle="rgba(255,255,255,.135)";
   if(active){
-   const g=ctx.createRadialGradient(mouse.x,mouse.y,0,mouse.x,mouse.y,compact?72:190);
-   g.addColorStop(0,"rgba(255,255,255,"+(.105+.38*mouse.amount)+")");
-   g.addColorStop(.42,"rgba(255,255,255,"+(.105+.18*mouse.amount)+")");
-   g.addColorStop(1,"rgba(255,255,255,.105)");ctx.strokeStyle=g;
+   const g=ctx.createRadialGradient(mouse.x,mouse.y,0,mouse.x,mouse.y,radius);
+   g.addColorStop(0,"rgba(255,255,255,"+(.135+.49*mouse.amount)+")");
+   g.addColorStop(.42,"rgba(255,255,255,"+(.135+.23*mouse.amount)+")");
+   g.addColorStop(1,"rgba(255,255,255,.135)");ctx.strokeStyle=g;
   }
   ctx.stroke();
  }
+ function schedule(){
+  const moving=mouse.inside
+   ? mouse.amount<.999 || Math.abs(mouse.tx-mouse.x)+Math.abs(mouse.ty-mouse.y)>.05
+   : mouse.amount>.002;
+  if(!frame&&!disposed&&visible&&!document.hidden&&w&&h&&(animated||(cursor&&(moving||rings.length))))
+   frame=requestAnimationFrame(tick);
+ }
  function tick(now){
+  frame=0;
   const delta=now-last;
   if(delta>=(mouse.inside||rings.length?15:compact?65:33)){draw(Math.min(.06,delta/1000));last=now}
-  frame=requestAnimationFrame(tick);
+  schedule();
  }
  function restart(){
-  cancelAnimationFrame(frame);last=performance.now();
+  cancelAnimationFrame(frame);frame=0;last=performance.now();
   if(disposed||document.hidden||!visible||!w||!h)return;
-  draw(0);if(!reduced.matches)frame=requestAnimationFrame(tick);
+  draw(0);schedule();
  }
  function follow(e){
+  if(!cursor)return;
   const rect=canvas.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
   mouse.tx=(e.clientX-rect.left)*w/rect.width;mouse.ty=(e.clientY-rect.top)*h/rect.height;
   if(mouse.amount<.01){mouse.x=mouse.tx;mouse.y=mouse.ty}
-  mouse.inside=true;
+  mouse.inside=true;schedule();
  }
- function leave(){mouse.inside=false}
+ function leave(){mouse.inside=false;schedule()}
+ listen(host,"pointerenter",follow);
  listen(host,"pointermove",e=>{
+  if(!cursor)return;
   follow(e);
   const btn=e.target.closest?.("button");
   if(btn&&host.contains(btn)){
@@ -97,15 +130,18 @@ function mountContours(canvas){
   }
  });
  listen(host,"pointerdown",e=>{
-  if(reduced.matches||e.button!==0)return;
+  if(!cursor||e.button!==0)return;
   follow(e);if(rings.length>=3)rings.shift();
-  rings.push({x:mouse.tx,y:mouse.ty,at:time});
+  rings.push({x:mouse.tx,y:mouse.ty,at:time});schedule();
  });
  listen(host,"pointerup",e=>{if(e.pointerType!=="mouse")leave()});
  listen(host,"pointerleave",leave);
  listen(window,"blur",leave);
  listen(document,"visibilitychange",()=>{leave();restart()});
- listen(reduced,"change",()=>{rings.length=0;restart()});
+ listen(reduced,"change",preferences);
+ const prefs=new MutationObserver(preferences);
+ prefs.observe(document.documentElement,{attributes:true,attributeFilter:["data-aq-cursor","data-aq-animated","data-aq-theme"]});
+ preferences();
  const size=new ResizeObserver(()=>{if(!disposed)resize()});
  size.observe(host);
  const visibility=new IntersectionObserver(([entry])=>{
@@ -115,7 +151,7 @@ function mountContours(canvas){
  });
  visibility.observe(host);
  return ()=>{
-  disposed=true;events.abort();size.disconnect();visibility.disconnect();cancelAnimationFrame(frame);
+  disposed=true;prefs.disconnect();events.abort();size.disconnect();visibility.disconnect();cancelAnimationFrame(frame);frame=0;
  };
 }
 

@@ -1,6 +1,6 @@
 [package]
 name = "autoquest_core"
-version = "1.26.0"
+version = "1.26.1"
 edition = "2021"
 publish = false
 

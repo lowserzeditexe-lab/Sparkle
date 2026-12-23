@@ -29,6 +29,7 @@ Déplie **Affichage** pour retrouver les quatre options de masquage. Le compteur
 | Option | Effet |
 | :--- | :--- |
 | Thème | Obsidienne (par défaut), Améthyste ou Écarlate. |
+| Animations | **Curseur** active les effets de survol et de clic. **Animé** fait bouger les lignes en continu. |
 | Compagnon AutoQuest | Affiche l’étoile dans la barre d’outils ou en bas à droite. Clique dessus pour voir les commandes et le suivi depuis un salon. |
 | Lancement automatique | Accepte et lance les quêtes compatibles en arrière-plan. |
 | Quêtes simultanées | Choisis de 1 à 10 quêtes, avec au maximum un jeu PC et un stream à la fois. |

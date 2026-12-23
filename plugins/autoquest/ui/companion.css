@@ -24,7 +24,7 @@ html[data-aq-theme="amethyst"] {
 .aq-options .aq-star{color:#d7caff;filter:drop-shadow(0 0 10px #9f82ff)}
 .aq-options strong,.aq-fields,.aq-options header{color:#f9f8ff}
 .aq-options small,.aq-options footer{color:#bdb7db}
-.aq-fields{background:#110e29f0;border-color:#b5a3ff3b;scrollbar-color:#625497 transparent}
+.aq-fields{background:#110e29ca;border-color:#b5a3ff3b;scrollbar-color:#625497 transparent}
 .aq-display,.aq-display+label,.aq-options label+label{border-color:#b8acff22}
 .aq-options select,.aq-filter-count{background:#292251;border-color:#6654aa;color:#e0d9ff}
 .aq-options input[type=checkbox]{background:#423b61}
@@ -60,7 +60,7 @@ html[data-aq-theme="scarlet"] {
 .aq-options .aq-star{color:#ffdfce;filter:drop-shadow(0 0 10px #ff5f31)}
 .aq-options strong,.aq-fields,.aq-options header{color:#fff9f6}
 .aq-options small,.aq-options footer{color:#d7bcb8}
-.aq-fields{background:#1e0e10f0;border-color:#ff99823b;scrollbar-color:#9d443e transparent}
+.aq-fields{background:#1e0e10ca;border-color:#ff99823b;scrollbar-color:#9d443e transparent}
 .aq-display,.aq-display+label,.aq-options label+label{border-color:#ffc0b222}
 .aq-options select,.aq-filter-count{background:#431c1a;border-color:#93483a;color:#ffe6df}
 .aq-options input[type=checkbox]{background:#593b3a}

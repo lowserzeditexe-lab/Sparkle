@@ -1,5 +1,10 @@
 # Versions
 
+## 1.26.1
+
+- Deux réglages indépendants pour le mouvement continu et les effets du curseur.
+- Le compagnon se masque sur la page Quêtes.
+
 ## 1.26.0
 
 - Thèmes Obsidienne, Améthyste et Écarlate avec choix mémorisé.
