@@ -1,6 +1,6 @@
 # Versions
 
-## En développement
+## 1.27.1
 
 - Ajout du dégradé fixe avec huit directions. Le mouvement des lignes et les effets du curseur restent indépendants.
 - Synchronisation des boutons, des interrupteurs, du curseur de durée, du raccourci de navigation, des barres de défilement et des contours avec le fondu.

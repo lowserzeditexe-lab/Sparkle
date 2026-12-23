@@ -15,7 +15,7 @@
 
 Sparkle réunit des plugins qui ajoutent des fonctions directement aux écrans de Discord. Le premier, **AutoQuest**, transforme la page Quêtes en tableau de suivi. Tu y retrouves les objectifs en cours, les quêtes en attente et les récompenses disponibles.
 
-**Aujourd’hui**, [Sparkle Installer 1.2.6](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) détecte ton client Windows et installe AutoQuest 1.27.0 avec BDVencord ou BetterDiscord. Si le moteur sélectionné est déjà présent, laisse AutoQuest coché pour mettre à jour le plugin seul. Tu peux aussi installer AutoQuest manuellement.
+**Aujourd’hui**, [Sparkle Installer 1.2.7](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) détecte ton client Windows et installe AutoQuest 1.27.1 avec BDVencord ou BetterDiscord. Si le moteur sélectionné est déjà présent, laisse AutoQuest coché pour mettre à jour le plugin seul. Tu peux aussi installer AutoQuest manuellement.
 
 <p align="center">
   <img src="docs/home.png" width="48%" alt="Clients détectés par Sparkle Installer">
@@ -51,9 +51,6 @@ Sur la page Quêtes, la bannière remplace le compagnon. Pour masquer l’étoil
 ### Thèmes et animations
 
 ![Bannière AutoQuest avec un dégradé fixe de gauche à droite, du bleu Lapis-lazuli au rouge Écarlate en passant par Améthyste](docs/autoquest-gradient.png)
-
-> [!NOTE]
-> Le dégradé fixe et la synchronisation étendue des commandes sont disponibles sur la branche `main`. La [version publiée 1.2.6](https://github.com/lowserzeditexe-lab/Sparkle/releases/tag/v1.2.6) propose déjà les fondus animés. [Télécharger le plugin de la branche principale](https://raw.githubusercontent.com/lowserzeditexe-lab/Sparkle/main/windows/payload/AutoQuest.plugin.js).
 
 Pour reproduire la bannière ci-dessus, ouvre **Réglages → Thèmes**. Sélectionne **Lapis-lazuli**, **Améthyste** puis **Écarlate**, sans autre couleur. Active **Fondu**, désactive **Animer le fondu** et choisis **Droite →**.
 
@@ -128,7 +125,7 @@ Désactive AutoQuest dans les réglages de ton moteur. Pour retirer BetterDiscor
 | [Sparkle Installer](windows/app) | Interface Electron, détection des clients et installation sous Windows |
 | [Plugins de la suite](plugins) | Catalogue et organisation des plugins |
 | [AutoQuest](plugins/autoquest) | Intégration JavaScript, moteur Rust compilé en WebAssembly, interface et tests |
-| [Plugin embarqué](windows/payload/AutoQuest.plugin.js) | Fichier intégré à la prochaine compilation de l’installeur |
+| [Plugin embarqué](windows/payload/AutoQuest.plugin.js) | Plugin inclus dans Sparkle Installer 1.2.7 |
 
 Pour compiler et tester AutoQuest, suis le [guide de compilation](plugins/autoquest/docs/BUILD.md). Les versions du plugin et de l’installeur évoluent indépendamment.
 

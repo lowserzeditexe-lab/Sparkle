@@ -24,9 +24,6 @@ La version distribuée embarque le moteur Rust/WebAssembly. Aucun outil de compi
 
 ## Réglages
 
-> [!NOTE]
-> Le réglage **Animer le fondu** est disponible sur la branche `main`. Il ne figure pas dans la release Sparkle 1.2.6. Pour l’essayer, utilise le [plugin de la branche principale](https://raw.githubusercontent.com/lowserzeditexe-lab/Sparkle/main/windows/payload/AutoQuest.plugin.js) à l’étape 1.
-
 Déplie **Affichage** pour retrouver les quatre options de masquage. Le compteur indique combien sont actives.
 
 | Option | Effet |
