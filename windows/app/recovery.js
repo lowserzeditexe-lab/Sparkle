@@ -76,4 +76,4 @@ async function updateClient(client,work,send,state=processState,open=reopen) {
   send?.({pct:100,label:"Terminé"});
   return {message:result.message.split("\nRouvre ")[0].replace(" Recharge Discord si nécessaire.","")+" Redémarrage de "+name+" demandé."};
 }
-module.exports={processState,updateClient};
+module.exports={processState,updateClient,reopen};

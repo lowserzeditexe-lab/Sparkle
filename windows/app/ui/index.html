@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr" data-motion="on"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
-<title>Sparkle</title><link rel="stylesheet" href="style.css"><script defer src="contours.js"></script><script defer src="ui.js"></script></head>
+<title>Sparkle</title><link rel="stylesheet" href="style.css"><script defer src="contours.js"></script><link rel="stylesheet" href="motion.css"><script defer src="motion.js"></script><script defer src="ui.js"></script></head>
 <body>
 <canvas aria-hidden="true"></canvas>
 <header><button id="min" aria-label="Réduire"><svg viewBox="0 0 16 16"><path d="M2 8H14"/></svg></button><button id="close" aria-label="Fermer"><svg viewBox="0 0 16 16"><path d="M3 3L13 13M13 3L3 13"/></svg></button></header>
 <main>
-<section id="home">
+<section class="welcome" id="home">
 <h1><img src="logo.png" alt="">Sparkle</h1>
 <div class="actions">
 <button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Installer</button>
@@ -23,7 +23,7 @@
 <label class="row" id="pluginRow"><div><strong>AutoQuest <span id="version"></span></strong><small id="pluginNote">Ajouter ou mettre à jour le plugin</small></div><input id="plugin" type="checkbox" checked role="switch" aria-label="Installer AutoQuest"></label>
 <div id="external" class="row"><div><strong id="externalTitle"></strong><small id="externalNote"></small></div></div>
 </div>
-<small id="location" dir="ltr"></small><p class="hint" id="hint"></p>
+<button id="destination" hidden>Choisir le dossier…</button><small id="location" dir="ltr"></small><p class="hint" id="hint"></p>
 <div class="actions"><button data-back>Retour</button><button class="primary" id="install">Installer</button></div>
 <button id="browse">Localiser un client…</button>
 </section>
@@ -33,13 +33,13 @@
 <div class="actions"><button data-back>Annuler</button><button class="danger" id="erase">Restaurer</button></div>
 </section>
 
-<section hidden id="busy" aria-live="polite">
-<img class="spin" src="logo.png" alt=""><h2 id="operation"></h2>
-<progress max="100" aria-label="Progression"></progress>
+<section class="welcome" hidden id="busy" aria-live="polite">
+<div class="summary"><h2 id="operation"></h2>
+<progress max="100" aria-label="Progression"></progress></div>
 <div class="line"><span id="message"></span><span id="percent"></span></div>
 </section>
-<section hidden id="done" aria-live="polite">
-<img src="logo.png" alt=""><h2 id="result"></h2><p id="details"></p>
+<section class="welcome" hidden id="done" aria-live="polite">
+<div class="summary"><h2 id="result"></h2><p id="details"></p></div>
 <div class="actions"><button data-back>Accueil</button><button id="finish" class="primary">Fermer</button></div>
 </section>
 </main>

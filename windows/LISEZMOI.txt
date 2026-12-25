@@ -1,18 +1,23 @@
-Sparkle 1.2.7  /  AutoQuest 1.27.1
+Sparkle 1.3.0 (Client Sparkle 0.1.66)  /  AutoQuest 1.27.1
 
+Client Sparkle 0.1.66 (Windows x64 / arm64)
+Client de bureau autonome pour Discord (Electron 45 + BDVencord) intégrant AutoQuest 1.27.1 dès l'ouverture :
+- Profil séparé dans %APPDATA%\SparkleClient (indépendant de Discord et Vesktop).
+- Optimisé pour la réactivité et la RAM : 3 processus (main, gpu-process, renderer), Mode éco, accélération matérielle GPU et précompilation des shaders au chargement.
+- Thèmes natifs synchronisés (Obsidienne, Lapis-lazuli, Améthyste, Écarlate, dégradés fixes, fondus, fond animé) et prise en charge des thèmes personnalisés (theme.css).
+- Fenêtre intégrée « Liens dans Sparkle » avec bloqueur de publicités inclus.
+- Ouvre Paramètres -> Sparkle pour configurer les thèmes, le Mode éco, les raccourcis globaux et AutoQuest.
+
+Installation
+- Sparkle-Setup.exe : installe directement le client Sparkle 0.1.66.
+- Sparkle - Installer.exe : assistant multi-clients permettant d'installer Sparkle 0.1.66 ou d'ajouter AutoQuest sur Discord / Vesktop.
+
+Autres clients (Discord classique, PTB, Canary, Vesktop)
 Première installation : quitte le client depuis la zone de notification.
-Mettre à jour ferme puis relance Discord s’il est ouvert. Les appels seront coupés. Ouvre Sparkle, clique sur
-Installer, sélectionne le client et coche AutoQuest.
+Mettre à jour ferme puis relance Discord s'il est ouvert. Les appels seront coupés.
+Ouvre Sparkle Installer, clique sur Installer, sélectionne le client et coche AutoQuest.
+- Discord : BDVencord ou BetterDiscord (via l'assistant officiel, puis active AutoQuest dans BetterDiscord -> Plugins).
+- Vesktop : BDVencord uniquement (BD Plugins).
 
-Discord : BDVencord ou BetterDiscord. Pour BetterDiscord, sélectionne le
-même client dans l’assistant officiel et ferme l’assistant une fois terminé.
-Active ensuite AutoQuest dans BetterDiscord → Plugins.
-Vesktop : BDVencord uniquement. Pour BDVencord, utilise BD Plugins.
-
-Relance le client et ouvre la page Quêtes.
-Pour changer de moteur, retire le moteur actuel avec son installeur.
-Sparkle peut restaurer les installations BDVencord avec sauvegarde.
-
-Projet indépendant de Discord. L’automatisation peut entraîner des
-restrictions de compte. Les CAPTCHA restent manuels.
+Projet indépendant de Discord. L'automatisation peut entraîner des restrictions de compte. Les CAPTCHA restent manuels.
 https://github.com/lowserzeditexe-lab/Sparkle

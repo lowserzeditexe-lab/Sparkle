@@ -2,29 +2,31 @@
 
 <img src="docs/banner.png" width="100%" alt="Sparkle">
 
-**Une suite de plugins pour Discord, à commencer par AutoQuest.**
+**Client de bureau léger pour Discord et suite de plugins (AutoQuest intégré).**
 
-[![Télécharger Sparkle pour Windows](https://img.shields.io/badge/Télécharger_Sparkle-Windows_x64-ade6c2?style=for-the-badge&labelColor=202020)](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle.-.Installer.exe)
+[![Télécharger Sparkle Client (Windows)](https://img.shields.io/badge/Télécharger_Sparkle_Client-Windows_x64%2Farm64-ade6c2?style=for-the-badge&labelColor=202020)](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle-Setup.exe)
+[![Sparkle Installer (multi-clients)](https://img.shields.io/badge/Sparkle_Installer-Multi--clients-d8c8ff?style=for-the-badge&labelColor=202020)](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle.-.Installer.exe)
 [![Release](https://img.shields.io/github/v/release/lowserzeditexe-lab/Sparkle?style=for-the-badge&color=dddddd&labelColor=202020)](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest)
 
-[La suite](#la-suite-sparkle)　·　[AutoQuest](#autoquest)　·　[Thèmes](#thèmes-et-animations)　·　[Installation](#installation)　·　[Compatibilité](#compatibilité)　·　[Développement](#développement)
+[Le client Sparkle](#le-client-de-bureau-sparkle)　·　[AutoQuest](#autoquest)　·　[Thèmes](#thèmes-et-animations)　·　[Installation](#installation)　·　[Compatibilité](#compatibilité)　·　[Développement](#développement)
 
 </div>
 
-## La suite Sparkle
+## Le client de bureau Sparkle
 
-Sparkle réunit des plugins qui ajoutent des fonctions directement aux écrans de Discord. Le premier, **AutoQuest**, transforme la page Quêtes en tableau de suivi. Tu y retrouves les objectifs en cours, les quêtes en attente et les récompenses disponibles.
+**Sparkle `0.1.66`** est un client de bureau autonome pour Discord (basé sur Electron 45 et BDVencord) qui intègre **AutoQuest `1.27.1`** et les thèmes Sparkle dès l’ouverture, avec un profil séparé (`%APPDATA%\SparkleClient`).
 
-**Aujourd’hui**, [Sparkle Installer 1.2.7](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) détecte ton client Windows et installe AutoQuest 1.27.1 avec BDVencord ou BetterDiscord. Si le moteur sélectionné est déjà présent, laisse AutoQuest coché pour mettre à jour le plugin seul. Tu peux aussi installer AutoQuest manuellement.
+- **Léger et réactif** : consolidé sur **3 processus** (`main`, `gpu-process`, `renderer`), avec **Mode éco**, plafonds mémoire V8/Chromium, accélération matérielle GPU et précompilation (warmup) des shaders au chargement.
+- **Thèmes natifs et personnalisés** : thèmes Obsidienne, Lapis-lazuli, Améthyste et Écarlate synchronisés avec les barres de défilement et le splash screen, dégradés fixes ou animés, fond animé et prise en charge complète des thèmes `theme.css`.
+- **Navigation intégrée « Liens dans Sparkle »** : ouvre les liens directement dans le client avec **bloqueur de publicités** intégré.
+- **Confort Windows** : raccourcis globaux en français, icône dans la zone de notification, badge de notifications et lancement automatique configurable dans **Paramètres → Sparkle**.
+
+Pour installer uniquement AutoQuest sur un client Discord ou Vesktop déjà installé, [Sparkle Installer 1.3.0](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle.-.Installer.exe) détecte automatiquement tes clients Windows et installe BDVencord ou BetterDiscord avec AutoQuest.
 
 <p align="center">
   <img src="docs/home.png" width="48%" alt="Clients détectés par Sparkle Installer">
   <img src="docs/setup.png" width="48%" alt="Sélection du client et du mode Plugin seul">
 </p>
-
-### Le futur client Sparkle
-
-L’objectif est de proposer un **client de bureau pour Discord** qui embarquera AutoQuest et les prochains plugins de la suite. Ils seront disponibles dès l’ouverture du client, sans avoir à copier chaque fichier séparément. Ce client est encore à l’état de projet. Le téléchargement actuel est l’installeur pour les clients existants.
 
 ## AutoQuest
 
@@ -67,7 +69,14 @@ Dans **Animations**, **Curseur** active les réactions au survol et au clic. **A
 
 ## Installation
 
-**Mise à jour avec Sparkle** · Si Discord est ouvert, **Mettre à jour** le ferme puis le relance automatiquement. Les appels et les diffusions en cours seront coupés. Si Discord reste en arrière-plan, Sparkle termine les processus de cette installation après trois secondes. Si Discord était fermé, il reste fermé.
+### Option 1 — Client Sparkle (recommandé)
+
+1. Télécharge et exécute [Sparkle-Setup.exe](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle-Setup.exe) pour installer directement **Sparkle Client `0.1.66`** (Windows x64 / arm64), ou utilise [Sparkle - Installer.exe](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle.-.Installer.exe) pour gérer aussi tes autres clients.
+2. Lance **Sparkle**, connecte-toi à ton compte Discord et ouvre **Paramètres → Sparkle** pour personnaliser le thème, le Mode éco et **AutoQuest** (déjà intégré).
+
+### Option 2 — Clients existants (Discord / Vesktop)
+
+**Mise à jour avec Sparkle Installer** · Si Discord est ouvert, **Mettre à jour** le ferme puis le relance automatiquement. Les appels et les diffusions en cours seront coupés. Si Discord reste en arrière-plan, Sparkle termine les processus de cette installation après trois secondes. Si Discord était fermé, il reste fermé.
 
 1. Télécharge [Sparkle - Installer.exe](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle.-.Installer.exe) et, pour une première installation, quitte ton client depuis la zone de notification Windows.
 2. Ouvre Sparkle, clique sur **Installer** et vérifie le chemin du client. Pour une installation portable, utilise **Localiser un client…** et sélectionne son fichier `.exe`.
@@ -89,7 +98,8 @@ Le plugin vérifie l’empreinte SHA-256 du fichier publié sur GitHub puis cons
 
 | Client Windows | Détection | AutoQuest |
 | :--- | :---: | :--- |
-| Discord, PTB, Canary et Development | Oui | BDVencord ou BetterDiscord si l’édition est reconnue par l’assistant officiel |
+| **Sparkle Client (Windows x64 / arm64)** | Natif | Intégré dès l’installation avec BDVencord, thèmes et Mode éco |
+| Discord classique, PTB, Canary et Development | Oui | BDVencord ou BetterDiscord si l’édition est reconnue par l’assistant officiel |
 | Vesktop installé ou portable | Oui | Avec BDVencord |
 | Yapfast | Oui | Incompatible |
 
@@ -100,10 +110,10 @@ AutoQuest utilise BdApi. Aucune version native pour Vencord standard n’est dis
 <details>
 <summary><b>Comment vérifier le téléchargement ?</b></summary>
 
-L’exécutable Windows est non signé. Compare l’empreinte SHA-256 indiquée dans les [notes de version](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) avec le résultat de cette commande PowerShell dans le dossier du téléchargement.
+Les exécutables Windows sont non signés. Compare l’empreinte SHA-256 indiquée dans les [notes de version](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) avec le résultat de cette commande PowerShell dans le dossier du téléchargement.
 
 ```powershell
-Get-FileHash .\Sparkle.-.Installer.exe -Algorithm SHA256
+Get-FileHash .\Sparkle-Setup.exe, .\Sparkle.-.Installer.exe -Algorithm SHA256
 ```
 
 </details>
@@ -111,7 +121,7 @@ Get-FileHash .\Sparkle.-.Installer.exe -Algorithm SHA256
 <details>
 <summary><b>Comment revenir à ma configuration précédente ?</b></summary>
 
-Désactive AutoQuest dans les réglages de ton moteur. Pour retirer BetterDiscord, utilise son assistant officiel. Pour restaurer un client configuré avec BDVencord, quitte-le et choisis **Désinstaller** dans Sparkle. Les plugins et les préférences sont conservés.
+Sparkle Client utilise un profil séparé (`%APPDATA%\SparkleClient`) et peut être désinstallé depuis les paramètres Windows sans toucher à Discord. Sur Discord/Vesktop, désactive AutoQuest dans les réglages de ton moteur ou choisis **Désinstaller** dans Sparkle Installer.
 
 </details>
 
@@ -122,15 +132,13 @@ Désactive AutoQuest dans les réglages de ton moteur. Pour retirer BetterDiscor
 
 | Composant | Contenu |
 | --- | --- |
-| [Sparkle Installer](windows/app) | Interface Electron, détection des clients et installation sous Windows |
+| [Sparkle Installer](windows/app) | Interface Electron, détection des clients et installation du client Sparkle 0.1.66 sous Windows |
 | [Plugins de la suite](plugins) | Catalogue et organisation des plugins |
 | [AutoQuest](plugins/autoquest) | Intégration JavaScript, moteur Rust compilé en WebAssembly, interface et tests |
-| [Plugin embarqué](windows/payload/AutoQuest.plugin.js) | Plugin inclus dans Sparkle Installer 1.2.7 |
+| [Plugin embarqué](windows/payload/AutoQuest.plugin.js) | Plugin inclus dans Sparkle Client 0.1.66 et Sparkle Installer 1.3.0 |
 
-Pour compiler et tester AutoQuest, suis le [guide de compilation](plugins/autoquest/docs/BUILD.md). Les versions du plugin et de l’installeur évoluent indépendamment.
-
-Pour ouvrir Sparkle Installer depuis les sources, lance `npx electron@31.7.7 windows/app` à la racine du dépôt. Les actions d’installation modifient le client sélectionné. Les dossiers `desktop`, `frontend` et `backend` appartiennent à l’ancienne version.
+Pour compiler et tester AutoQuest, suis le [guide de compilation](plugins/autoquest/docs/BUILD.md). Les versions du plugin, du client et de l’installeur évoluent indépendamment.
 
 [Signaler un problème](https://github.com/lowserzeditexe-lab/Sparkle/issues/new) · [Toutes les versions](https://github.com/lowserzeditexe-lab/Sparkle/releases)
 
-Merci aux projets [Vencord](https://github.com/Vendicated/Vencord) et [BDVencord](https://github.com/TheLazySquid/BDVencord), à 999none pour AutoQuest et à aamiaa pour le script d’origine. Police [Instrument Sans](windows/app/ui/LICENSE).
+Merci aux projets [Vencord](https://github.com/Vendicated/Vencord), [Vesktop](https://github.com/Vencord/Vesktop) et [BDVencord](https://github.com/TheLazySquid/BDVencord), à 999none pour AutoQuest et à aamiaa pour le script d’origine. Police [Instrument Sans](windows/app/ui/LICENSE).

@@ -1,7 +1,7 @@
 "use strict";
 (()=>{
  const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d");
- const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+
  const mouse={x:0,y:0,tx:0,ty:0,amount:0,inside:false};
  const rings=[];
  let w,h,points=[],last=0,time=0,frame=0;
@@ -34,11 +34,11 @@
   mouse.x+=(mouse.tx-mouse.x)*ease;mouse.y+=(mouse.ty-mouse.y)*ease;
   mouse.amount+=(Number(mouse.inside)-mouse.amount)*(1-Math.exp(-dt*7));
   while(rings.length && time-rings[0].at>1.35)rings.shift();
-  const t=reduced.matches?0:time,active=!reduced.matches&&mouse.amount>.002;
+  const t=time,active=mouse.amount>.002;
   ctx.clearRect(0,0,w,h);ctx.beginPath();
   for(const p of points){
-   let x=p.px+15*Math.sin(p.v*.7+t*.46)+7*Math.cos(p.s-t*.31);
-   let y=p.py+13*Math.cos(p.s*.8+t*.4)+9*Math.sin(p.v-t*.33);
+   let x=p.px+15*Math.sin(p.v*.7+t*.86)+7*Math.cos(p.s-t*.58);
+   let y=p.py+13*Math.cos(p.s*.8+t*.72)+9*Math.sin(p.v-t*.6);
    if(active){
     const dx=x-mouse.x,dy=y-mouse.y,q=1-(dx*dx+dy*dy)/36100;
     if(q>0){const push=q*q*q*.65*mouse.amount;x+=dx*push;y+=dy*push}
@@ -53,12 +53,12 @@
    }
    if(p.start)ctx.moveTo(x,y);else ctx.lineTo(x,y);
   }
-  ctx.strokeStyle="rgba(255,255,255,.105)";
+  ctx.strokeStyle="rgba(255,255,255,.135)";
   if(active){
    const g=ctx.createRadialGradient(mouse.x,mouse.y,0,mouse.x,mouse.y,190);
-   g.addColorStop(0,"rgba(255,255,255,"+(.105+.38*mouse.amount)+")");
-   g.addColorStop(.42,"rgba(255,255,255,"+(.105+.18*mouse.amount)+")");
-   g.addColorStop(1,"rgba(255,255,255,.105)");ctx.strokeStyle=g;
+   g.addColorStop(0,"rgba(255,255,255,"+(.135+.38*mouse.amount)+")");
+   g.addColorStop(.42,"rgba(255,255,255,"+(.135+.18*mouse.amount)+")");
+   g.addColorStop(1,"rgba(255,255,255,.135)");ctx.strokeStyle=g;
   }
   ctx.stroke();
  }
@@ -70,7 +70,7 @@
  function restart(){
   cancelAnimationFrame(frame);last=performance.now();
   if(document.hidden)return;
-  draw(0);if(!reduced.matches)frame=requestAnimationFrame(tick);
+  draw(0);frame=requestAnimationFrame(tick);
  }
  function follow(e){
   mouse.tx=e.clientX;mouse.ty=e.clientY;
@@ -80,7 +80,7 @@
  function leave(){mouse.inside=false}
  window.addEventListener("pointermove",follow);
  window.addEventListener("pointerdown",e=>{
-  if(reduced.matches||e.button!==0)return;
+  if(e.button!==0)return;
   follow(e);if(rings.length>=3)rings.shift();
   rings.push({x:e.clientX,y:e.clientY,at:time});
  });
@@ -89,6 +89,5 @@
  window.addEventListener("blur",leave);
  window.addEventListener("resize",resize);
  document.addEventListener("visibilitychange",()=>{leave();restart()});
- reduced.addEventListener("change",()=>{rings.length=0;restart()});
  resize();
 })();

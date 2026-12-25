@@ -1,0 +1,27 @@
+main{position:relative;overflow:clip}
+main>section{animation:none}
+main>section.leaving[hidden]{display:block!important;position:absolute;pointer-events:none;opacity:0;max-width:calc(100% - 52px)}
+html[data-motion=on]{
+ .actions button{transition:translate .2s ease,filter .22s ease,box-shadow .22s ease,border-color .2s,transform .12s}
+ .actions button:enabled:hover,.actions button:focus-visible{translate:0 -2px;filter:brightness(1.13);box-shadow:0 7px 21px #0005}
+ .actions button:enabled:active{translate:0 0;transform:scale(.965)}
+ .actions .primary::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 35%,#fff3 50%,transparent 65%);transform:translateX(-115%);pointer-events:none}
+ .actions .primary:enabled:hover::after,.actions .primary:focus-visible::after{animation:sweep .68s ease-out}
+ #refresh:hover svg{transform:rotate(180deg)}
+ #refresh svg{transition:transform .42s ease}
+ .status.ok:before{animation:light 2.4s ease-in-out infinite}
+ #busy progress{display:block;position:relative;height:7px}
+ #busy progress::-webkit-progress-value{transition:none}
+ #busy .line{font-variant-numeric:tabular-nums}
+ #busy #percent{animation:light 1.4s ease-in-out infinite}
+ .welcome h1 img{animation:float-logo 4.5s ease-in-out infinite}
+}
+@keyframes float-logo{0%,100%{translate:0 0}50%{translate:0 -7px;rotate:8deg}}
+@keyframes light{0%,100%{opacity:1}50%{opacity:.58}}
+@keyframes sweep{to{transform:translateX(115%)}}
+
+.welcome .summary{margin-top:30px}
+.welcome .summary h2{font-size:clamp(23px,3vw,29px);letter-spacing:-.035em}
+.welcome #details{margin:12px auto 0;overflow-wrap:anywhere;max-height:18vh;overflow:auto}
+#busy progress{margin:20px auto 12px}
+@media(max-height:560px){.welcome .summary,#done .actions{margin-top:18px}}

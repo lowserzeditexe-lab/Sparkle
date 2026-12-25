@@ -13,7 +13,7 @@ function json(p){
  if(!obj||typeof obj!=="object"||Array.isArray(obj))throw Error("Configuration invalide : "+path.basename(p));
  return obj;
 }
-const names=[...editions,"Vesktop","Yapfast"];
+const names=[...editions,"Sparkle","Vesktop","Yapfast"];
 const extra=new Set();
 let systemPaths=[];
 async function scanWindows(){
@@ -22,8 +22,8 @@ async function scanWindows(){
  const script=String.raw`
  [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
  $ErrorActionPreference='SilentlyContinue'
- Get-Process -Name Discord,DiscordPTB,DiscordCanary,DiscordDevelopment,Vesktop,Yapfast | Select-Object -ExpandProperty Path -Unique
- Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -match '^(Discord( PTB| Canary| Development)?|Vesktop|Yapfast)( |$)' } | ForEach-Object { $_.InstallLocation; ($_.DisplayIcon -replace ',[-0-9]+$','').Trim('"') }
+ Get-Process -Name Discord,DiscordPTB,DiscordCanary,DiscordDevelopment,Vesktop,Yapfast,Sparkle | Select-Object -ExpandProperty Path -Unique
+ Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -match '^(Discord( PTB| Canary| Development)?|Sparkle|Vesktop|Yapfast)( |$)' } | ForEach-Object { $_.InstallLocation; ($_.DisplayIcon -replace ',[-0-9]+$','').Trim('"') }
  `;
  try{
   const exec=require("node:util").promisify(require("node:child_process").execFile);
@@ -93,6 +93,10 @@ function inspect(exe){
  if(!flavor||!file(exe))return;
  const base=path.dirname(exe),id=crypto.createHash("sha256").update(path.resolve(exe).toLowerCase()).digest("hex").slice(0,20);
  const c={flavor,id,exe,installed:true,patched:false,kind:editions.includes(flavor)?"discord":flavor.toLowerCase()};
+ if(c.kind==="sparkle"){
+  if(!file(join(base,"resources","app.asar"))||!file(join(base,"resources","bdvencord","vencordDesktopRenderer.js")))return;
+  return {...c,version:require("./desktop").versionOf(base)||null,canUninstall:file(join(base,"Uninstall Sparkle.exe"))&&!file(join(base,"Vesktop.exe")),engine:"BDVencord",profile:join(data(),"SparkleClient")};
+ }
  if(c.kind==="discord"){
   c.folder=join(base,"resources");
   if(!discordLayout(c.folder))return;
@@ -138,7 +142,7 @@ function addManual(exe){
 function detect(){
  const clients=new Map(),seen=new Set();
  const roots=[join(local(),"Programs"),local(),process.env.ProgramFiles,process.env["ProgramFiles(x86)"]].filter(Boolean);
- const paths=[...extra,...roots.flatMap(root=>names.map(n=>join(root,n))),...systemPaths];
+ const paths=[...extra,...roots.map(root=>join(root,"sparkle-client")),...roots.flatMap(root=>names.map(n=>join(root,n))),...systemPaths];
  for(const p of paths){
   try{
    for(const exe of candidates(p)){
@@ -223,7 +227,7 @@ function discord(client,folder,write){
 }
 async function change(opts,payload,onProgress,remove=false,check=closed){
  const c=selected(opts?.id),engine=opts?.engine;
- if(!c.installed||c.kind==="yapfast")throw Error("Client incompatible.");
+ if(!c.installed||c.kind==="sparkle"||c.kind==="yapfast")throw Error("Client incompatible.");
  if(!remove&&!["BDVencord","BetterDiscord"].includes(engine))throw Error("Moteur non pris en charge.");
  if(c.engine==="BetterDiscord"&&(remove||engine!=="BetterDiscord"))throw Error("Utilise l’assistant BetterDiscord pour le désinstaller.");
  if(!remove&&c.kind==="discord"&&engine===c.engine&&check===closed&&(!opts.installPlugin||c.pluginVersion)){

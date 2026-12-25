@@ -707,7 +707,7 @@ function mountContours(canvas){
  function follow(e){
   if(!cursor)return;
   const rect=canvas.getBoundingClientRect();
-  if(!rect.width||!rect.height)return;
+  if(!w||!h||!rect.width||!rect.height||!Number.isFinite(e.clientX)||!Number.isFinite(e.clientY))return;
   mouse.tx=(e.clientX-rect.left)*w/rect.width;mouse.ty=(e.clientY-rect.top)*h/rect.height;
   if(mouse.amount<.01){mouse.x=mouse.tx;mouse.y=mouse.ty}
   mouse.inside=true;schedule();
@@ -832,7 +832,7 @@ dialog.aq-shade::backdrop{background:#0007;backdrop-filter:blur(8px)}
 .aq-options strong{display:block;font:650 28px/1.1 AQInstrument,sans-serif;letter-spacing:-.05em}
 .aq-options small{display:block;color:#aaa;font:400 13px/1.3 AQInstrument,sans-serif;margin-top:3px}
 .aq-options header small{font-size:14px}
-.aq-fields{background:#161616c4;border-radius:14px;border:1px solid #303030;padding:0 20px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#555 transparent}
+.aq-fields{border-radius:14px;border:1px solid #303030;padding:8px clamp(14px,4cqi,24px);scroll-padding-block:12px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#555 transparent}
 .aq-options label{min-height:clamp(58px,9dvh,72px);padding:11px 0;font-weight:550;letter-spacing:-.012em;cursor:pointer;overflow-wrap:anywhere}
 .aq-options label+label{border-top:1px solid #2d2d2d}
 .aq-options label small{letter-spacing:normal}
@@ -845,7 +845,7 @@ dialog.aq-shade::backdrop{background:#0007;backdrop-filter:blur(8px)}
 .aq-options footer{display:grid;place-items:center;min-height:clamp(40px,8dvh,60px);flex:none;font-size:13px;color:#aaa}
 .aq-options.aq-bd{width:100%;max-height:none;padding:0 18px;box-shadow:none}
 .aq-bd header{min-height:69px}.aq-bd strong{font-size:22px}.aq-bd label{min-height:62px}.aq-bd footer{min-height:44px}
-@container(max-width:450px){.aq-options label{font-size:14px}.aq-options label:has(select){flex-wrap:wrap}.aq-options select{max-width:100%}.aq-fields{padding:0 12px}.aq-options strong{font-size:23px}}
+@container(max-width:450px){.aq-options label{font-size:14px}.aq-options label:has(select){flex-wrap:wrap}.aq-options select{max-width:100%}.aq-fields{padding:6px 12px}.aq-options strong{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.aq-options *,.aq-hero *{transition:none!important}}
 [data-aq-action]:not([data-aq-replaced]),.aq-inline .aq-tile-btn,.aq-inline .aq-achievement{
  font:550 14px/1.3 AQInstrument,"Segoe UI",sans-serif!important;box-sizing:border-box;
@@ -909,7 +909,7 @@ html[data-aq-theme="amethyst"] {
 .aq-options .aq-star{color:#d7caff;filter:drop-shadow(0 0 10px #9f82ff)}
 .aq-options strong,.aq-fields,.aq-options header{color:#f9f8ff}
 .aq-options small,.aq-options footer{color:#bdb7db}
-.aq-fields{background:#110e29ca;border-color:#b5a3ff3b;scrollbar-color:#625497 transparent}
+.aq-fields{border-color:#b5a3ff3b;scrollbar-color:#625497 transparent}
 .aq-display,.aq-display+label,.aq-options label+label{border-color:#b8acff22}
 .aq-options select,.aq-filter-count{background:#292251;border-color:#6654aa;color:#e0d9ff}
 .aq-options input[type=checkbox]{background:#423b61}
@@ -945,7 +945,7 @@ html[data-aq-theme="scarlet"] {
 .aq-options .aq-star{color:#ffdfce;filter:drop-shadow(0 0 10px #ff5f31)}
 .aq-options strong,.aq-fields,.aq-options header{color:#fff9f6}
 .aq-options small,.aq-options footer{color:#d7bcb8}
-.aq-fields{background:#1e0e10ca;border-color:#ff99823b;scrollbar-color:#9d443e transparent}
+.aq-fields{border-color:#ff99823b;scrollbar-color:#9d443e transparent}
 .aq-display,.aq-display+label,.aq-options label+label{border-color:#ffc0b222}
 .aq-options select,.aq-filter-count{background:#431c1a;border-color:#93483a;color:#ffe6df}
 .aq-options input[type=checkbox]{background:#593b3a}
@@ -981,7 +981,7 @@ html[data-aq-theme="lapis"] {
 .aq-options .aq-star{color:#dcecff;filter:drop-shadow(0 0 10px #5093ff)}
 .aq-options strong,.aq-fields,.aq-options header{color:#fff9f6}
 .aq-options small,.aq-options footer{color:#b4c9f1}
-.aq-fields{background:#061637ca;border-color:#7fb1ff3b;scrollbar-color:#416baa transparent}
+.aq-fields{border-color:#7fb1ff3b;scrollbar-color:#416baa transparent}
 .aq-display,.aq-display+label,.aq-options label+label{border-color:#89bcff22}
 .aq-options select,.aq-filter-count{background:#0c2565;border-color:#3668b2;color:#e0eeff}
 .aq-options input[type=checkbox]{background:#2c4779}
@@ -1033,7 +1033,8 @@ html[data-aq-fade][data-aq-next]{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:var(--aq-in);opacity:var(--aq-front)
  }
  a[data-aq-nav]::before{z-index:0}
- .aq-summary,.aq-fields{background:color-mix(in srgb,var(--aq-to-panel) var(--aq-blend),var(--aq-from-panel));border-color:#ffffff30}
+ .aq-summary{background:color-mix(in srgb,var(--aq-to-panel) var(--aq-blend),var(--aq-from-panel))}
+ .aq-summary,.aq-fields{border-color:#ffffff30}
  .aq-summary>div,.aq-summary b{color:#fff}
  .aq-tracker span:before{background:color-mix(in srgb,var(--aq-to-line) var(--aq-blend),var(--aq-from-line));box-shadow:none}
  .aq-hero .aq-gear,.aq-hero .aq-update,.aq-options header button{border-radius:50%;background:#ffffff09;color:white;border-color:#ffffff30}
@@ -1051,7 +1052,7 @@ html[data-aq-fade="directional"][data-aq-next]{
  :is(.aq-hero,.aq-options,a[data-aq-nav],.aq-actions button,.aq-options footer .aq-update)::before{
   opacity:1;mask-image:linear-gradient(var(--aq-angle),black var(--aq-back),transparent var(--aq-front))
  }
- .aq-summary,.aq-fields{background:linear-gradient(var(--aq-angle),var(--aq-to-panel) var(--aq-back),var(--aq-from-panel) var(--aq-front))}
+ .aq-summary{background:linear-gradient(var(--aq-angle),var(--aq-to-panel) var(--aq-back),var(--aq-from-panel) var(--aq-front))}
 }
 
 /* The two star layers share one hit target and the card's transition clock. */
@@ -1140,7 +1141,7 @@ html:is([data-aq-fade="directional"],[data-aq-fade="fixed"])[data-aq-next] :is(.
  opacity:.54
 }
 html[data-aq-fade="fixed"][data-aq-next]{
- .aq-summary,.aq-fields{background:var(--aq-static-panel)}
+ .aq-summary{background:var(--aq-static-panel)}
  .aq-options input[type=checkbox]:checked{background:var(--aq-static-line)}
  .aq-inline :is(.aq-btn-primary,.aq-btn-claim){background:var(--aq-from-run)!important}
 }
