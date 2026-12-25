@@ -16,6 +16,12 @@
 
 **Sparkle `0.1.66`** est un client de bureau autonome pour Discord (basé sur Electron 45 et BDVencord) qui intègre **AutoQuest `1.27.1`** et les thèmes Sparkle dès l’ouverture, avec un profil séparé (`%APPDATA%\SparkleClient`).
 
+![Aperçu du client Sparkle 0.1.66 (session de démonstration)](docs/client-preview.png)
+
+<p align="center">
+  <img src="docs/client-settings.png" width="100%" alt="Paramètres du client Sparkle : thèmes, Mode éco, accélération GPU et bloqueur de publicités">
+</p>
+
 - **Léger et réactif** : consolidé sur **3 processus** (`main`, `gpu-process`, `renderer`), avec **Mode éco**, plafonds mémoire V8/Chromium, accélération matérielle GPU et précompilation (warmup) des shaders au chargement.
 - **Thèmes natifs et personnalisés** : thèmes Obsidienne, Lapis-lazuli, Améthyste et Écarlate synchronisés avec les barres de défilement et le splash screen, dégradés fixes ou animés, fond animé et prise en charge complète des thèmes `theme.css`.
 - **Navigation intégrée « Liens dans Sparkle »** : ouvre les liens directement dans le client avec **bloqueur de publicités** intégré.
