@@ -24,7 +24,7 @@
 - **Ultra-léger et rapide** : moteur natif **Rust + WebView2** (~**8,9 Mio** pour l’installateur), empreinte mémoire **< 500 Mo de RAM** (~401 Mo en mémoire privée / ~41 Mo en Working Set après stabilisation), **Mode éco** et purge mémoire automatique.
 - **Thèmes et animations intégrés** : **BetterAnimations `2.1.15`** intégré nativement, thèmes Obsidienne, Lapis-lazuli, Améthyste et Écarlate synchronisés avec les barres de défilement et le splash screen, dégradés fixes ou animés, fond animé et prise en charge complète des thèmes `theme.css`.
 - **Navigation intégrée « Liens dans Sparkle »** : ouvre les liens directement dans le client en session InPrivate avec **bloqueur de publicités** et protection SSRF.
-- **Confort Windows & mises à jour** : raccourcis en français, icône dans la zone de notification, badge de notifications, lancement automatique configurable dans **Paramètres → Sparkle** et mises à jour vérifiées par SHA-512 via GitHub Releases.
+- **Confort Windows & mises à jour** : raccourcis en français, icône dans la zone de notification, badge de notifications, lancement automatique configurable dans **Paramètres → Sparkle** et mises à jour manuelles via GitHub Releases pour la version 0.1.88.
 
 ## AutoQuest
 
@@ -38,7 +38,7 @@ Dans **Quêtes**, clique sur **Tout lancer** pour démarrer les quêtes compatib
 
 La roue dentée ouvre les réglages. Déplie **Affichage** pour gérer les quatre filtres. Le compteur indique combien sont actifs.
 
-[Guide et réglages](plugins/autoquest/README.md) · [Historique du plugin](plugins/autoquest/CHANGELOG.md) · [Télécharger AutoQuest seul](https://github.com/lowserzeditexe-lab/Sparkle/releases/download/v0.1.87/AutoQuest.plugin.js)
+[Guide et réglages](plugins/autoquest/README.md) · [Historique du plugin](plugins/autoquest/CHANGELOG.md) · [Télécharger AutoQuest seul](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/AutoQuest.plugin.js)
 
 ### Compagnon
 
@@ -70,7 +70,7 @@ Dans **Animations**, **Curseur** active les réactions au survol et au clic. **A
 1. Télécharge et exécute [Sparkle-Setup.exe](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle-Setup.exe) pour installer **Sparkle `0.1.88`** (Windows x64, ~8,9 Mio).
 2. Lance **Sparkle**, connecte-toi à ton compte Discord et ouvre **Paramètres → Sparkle** pour personnaliser le thème, le Mode éco, **BetterAnimations** et **AutoQuest** (déjà intégrés).
 
-**Installation manuelle d’AutoQuest** · Si tu utilises déjà BDVencord ou BetterDiscord sur un autre client, tu peux télécharger [AutoQuest.plugin.js](https://github.com/lowserzeditexe-lab/Sparkle/releases/download/v0.1.87/AutoQuest.plugin.js) seul et le placer dans le dossier des plugins de ton moteur.
+**Installation manuelle d’AutoQuest** · Si tu utilises déjà BDVencord ou BetterDiscord sur un autre client, tu peux télécharger [AutoQuest.plugin.js](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/AutoQuest.plugin.js) seul et le placer dans le dossier des plugins de ton moteur.
 
 ## Mises à jour d’AutoQuest
 
