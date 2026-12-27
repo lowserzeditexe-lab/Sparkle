@@ -14,7 +14,7 @@
 
 ## Le client de bureau Sparkle
 
-**Sparkle `0.1.66`** est un client de bureau autonome pour Discord (basé sur Electron 45 et BDVencord) qui intègre **AutoQuest `1.27.1`** et les thèmes Sparkle dès l’ouverture, avec un profil séparé (`%APPDATA%\SparkleClient`).
+**Sparkle `0.1.88`** est un client de bureau autonome pour Discord propulsé par un moteur natif **Rust + WebView2** et **BDVencord**, qui intègre **AutoQuest `1.27.1`**, **BetterAnimations `2.1.15`** et les thèmes Sparkle dès l’ouverture, tout en conservant votre profil existant (`%APPDATA%\SparkleClient`).
 
 ![Aperçu du client Sparkle 0.1.88 (session de démonstration)](docs/client-preview.png)
 
@@ -22,7 +22,7 @@
   <img src="docs/client-settings.png" width="100%" alt="Paramètres du client Sparkle : thèmes, Mode éco, accélération GPU et bloqueur de publicités">
 </p>
 
-- **Léger et réactif** : consolidé sur **3 processus** (`main`, `gpu-process`, `renderer`), avec **Mode éco**, plafonds mémoire V8/Chromium, accélération matérielle GPU et précompilation (warmup) des shaders au chargement.
+- **Ultra-léger et rapide** : moteur natif **Rust + WebView2** (~**3,6 Mo** pour l’installateur), empreinte mémoire **< 500 Mo de RAM** (~401 Mo en mémoire privée / ~41 Mo en Working Set après stabilisation), **Mode éco** et purge mémoire automatique.
 - **Thèmes natifs et personnalisés** : thèmes Obsidienne, Lapis-lazuli, Améthyste et Écarlate synchronisés avec les barres de défilement et le splash screen, dégradés fixes ou animés, fond animé et prise en charge complète des thèmes `theme.css`.
 - **Navigation intégrée « Liens dans Sparkle »** : ouvre les liens directement dans le client en session InPrivate avec **bloqueur de publicités** et protection SSRF.
 - **Confort Windows & mises à jour** : raccourcis en français, icône dans la zone de notification, badge de notifications, lancement automatique configurable dans **Paramètres → Sparkle** et mises à jour automatiques vérifiées par SHA-512 via GitHub Releases.
@@ -77,7 +77,7 @@ Dans **Animations**, **Curseur** active les réactions au survol et au clic. **A
 
 ### Option 1 — Client Sparkle (recommandé)
 
-1. Télécharge et exécute [Sparkle-Setup.exe](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle-Setup.exe) pour installer directement **Sparkle Client `0.1.66`** (Windows x64 / arm64), ou utilise [Sparkle-Installer.exe](https://github.com/lowserzeditexe-lab/Sparkle/releases/download/v0.1.87/Sparkle-Installer.exe) pour gérer aussi tes autres clients.
+1. Télécharge et exécute [Sparkle-Setup.exe](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle-Setup.exe) pour installer directement **Sparkle `0.1.88`** (Windows x64, ~3,6 Mo), ou utilise [Sparkle-Installer.exe](https://github.com/lowserzeditexe-lab/Sparkle/releases/download/v0.1.87/Sparkle-Installer.exe) pour gérer aussi tes autres clients.
 2. Lance **Sparkle**, connecte-toi à ton compte Discord et ouvre **Paramètres → Sparkle** pour personnaliser le thème, le Mode éco et **AutoQuest** (déjà intégré).
 
 ### Option 2 — Clients existants (Discord / Vesktop)
