@@ -5,7 +5,6 @@
 **Client de bureau léger pour Discord et suite de plugins (AutoQuest intégré).**
 
 [![Télécharger Sparkle (Windows x64)](https://img.shields.io/badge/Télécharger_Sparkle-Windows_x64-ade6c2?style=for-the-badge&labelColor=202020)](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle-Setup.exe)
-[![Sparkle Installer (multi-clients)](https://img.shields.io/badge/Sparkle_Installer-Multi--clients-d8c8ff?style=for-the-badge&labelColor=202020)](https://github.com/lowserzeditexe-lab/Sparkle/releases/download/v0.1.87/Sparkle-Installer.exe)
 [![Release](https://img.shields.io/github/v/release/lowserzeditexe-lab/Sparkle?style=for-the-badge&color=dddddd&labelColor=202020)](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest)
 
 [Le client Sparkle](#le-client-de-bureau-sparkle)　·　[AutoQuest](#autoquest)　·　[Thèmes](#thèmes-et-animations)　·　[Installation](#installation)　·　[Compatibilité](#compatibilité)　·　[Développement](#développement)
@@ -23,16 +22,9 @@
 </p>
 
 - **Ultra-léger et rapide** : moteur natif **Rust + WebView2** (~**3,6 Mo** pour l’installateur), empreinte mémoire **< 500 Mo de RAM** (~401 Mo en mémoire privée / ~41 Mo en Working Set après stabilisation), **Mode éco** et purge mémoire automatique.
-- **Thèmes natifs et personnalisés** : thèmes Obsidienne, Lapis-lazuli, Améthyste et Écarlate synchronisés avec les barres de défilement et le splash screen, dégradés fixes ou animés, fond animé et prise en charge complète des thèmes `theme.css`.
+- **Thèmes et animations intégrés** : **BetterAnimations `2.1.15`** intégré nativement, thèmes Obsidienne, Lapis-lazuli, Améthyste et Écarlate synchronisés avec les barres de défilement et le splash screen, dégradés fixes ou animés, fond animé et prise en charge complète des thèmes `theme.css`.
 - **Navigation intégrée « Liens dans Sparkle »** : ouvre les liens directement dans le client en session InPrivate avec **bloqueur de publicités** et protection SSRF.
 - **Confort Windows & mises à jour** : raccourcis en français, icône dans la zone de notification, badge de notifications, lancement automatique configurable dans **Paramètres → Sparkle** et mises à jour automatiques vérifiées par SHA-512 via GitHub Releases.
-
-Pour installer uniquement AutoQuest sur un client Discord ou Vesktop déjà installé, [Sparkle Installer 1.3.0](https://github.com/lowserzeditexe-lab/Sparkle/releases/download/v0.1.87/Sparkle-Installer.exe) détecte automatiquement tes clients Windows et installe BDVencord ou BetterDiscord avec AutoQuest.
-
-<p align="center">
-  <img src="docs/home.png" width="48%" alt="Clients détectés par Sparkle Installer">
-  <img src="docs/setup.png" width="48%" alt="Sélection du client et du mode Plugin seul">
-</p>
 
 ## AutoQuest
 
@@ -75,24 +67,10 @@ Dans **Animations**, **Curseur** active les réactions au survol et au clic. **A
 
 ## Installation
 
-### Option 1 — Client Sparkle (recommandé)
+1. Télécharge et exécute [Sparkle-Setup.exe](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle-Setup.exe) pour installer **Sparkle `0.1.88`** (Windows x64, ~3,6 Mo).
+2. Lance **Sparkle**, connecte-toi à ton compte Discord et ouvre **Paramètres → Sparkle** pour personnaliser le thème, le Mode éco, **BetterAnimations** et **AutoQuest** (déjà intégrés).
 
-1. Télécharge et exécute [Sparkle-Setup.exe](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest/download/Sparkle-Setup.exe) pour installer directement **Sparkle `0.1.88`** (Windows x64, ~3,6 Mo), ou utilise [Sparkle-Installer.exe](https://github.com/lowserzeditexe-lab/Sparkle/releases/download/v0.1.87/Sparkle-Installer.exe) pour gérer aussi tes autres clients.
-2. Lance **Sparkle**, connecte-toi à ton compte Discord et ouvre **Paramètres → Sparkle** pour personnaliser le thème, le Mode éco et **AutoQuest** (déjà intégré).
-
-### Option 2 — Clients existants (Discord / Vesktop)
-
-**Mise à jour avec Sparkle Installer** · Si Discord est ouvert, **Mettre à jour** le ferme puis le relance automatiquement. Les appels et les diffusions en cours seront coupés. Si Discord reste en arrière-plan, Sparkle termine les processus de cette installation après trois secondes. Si Discord était fermé, il reste fermé.
-
-1. Télécharge [Sparkle-Installer.exe](https://github.com/lowserzeditexe-lab/Sparkle/releases/download/v0.1.87/Sparkle-Installer.exe) et, pour une première installation, quitte ton client depuis la zone de notification Windows.
-2. Ouvre Sparkle, clique sur **Installer** et vérifie le chemin du client. Pour une installation portable, utilise **Localiser un client…** et sélectionne son fichier `.exe`.
-3. Choisis **BDVencord** ou **BetterDiscord** et coche **AutoQuest**. Pour une première installation de BetterDiscord, sélectionne le même client dans [l’assistant officiel](https://github.com/BetterDiscord/Installer), puis ferme l’assistant. Sparkle vérifie la présence de BetterDiscord avant de copier le plugin.
-4. Relance le client. Vérifie que le plugin est actif dans **BD Plugins** ou **BetterDiscord → Plugins**, puis ouvre **Quêtes**.
-
-> [!NOTE]
-> Le plugin est embarqué. L’installation d’un moteur nécessite une connexion à GitHub. Sparkle vérifie la taille et l’empreinte SHA-256 des fichiers téléchargés.
-
-**Installation manuelle** · Si tu utilises déjà BDVencord ou BetterDiscord, tu peux aussi télécharger [AutoQuest.plugin.js](https://github.com/lowserzeditexe-lab/Sparkle/releases/download/v0.1.87/AutoQuest.plugin.js) seul et le placer dans le dossier des plugins de ton moteur.
+**Installation manuelle d’AutoQuest** · Si tu utilises déjà BDVencord ou BetterDiscord sur un autre client, tu peux télécharger [AutoQuest.plugin.js](https://github.com/lowserzeditexe-lab/Sparkle/releases/download/v0.1.87/AutoQuest.plugin.js) seul et le placer dans le dossier des plugins de ton moteur.
 
 ## Mises à jour d’AutoQuest
 
@@ -102,24 +80,24 @@ Le plugin vérifie l’empreinte SHA-256 du fichier publié sur GitHub puis cons
 
 ## Compatibilité
 
-| Client Windows | Détection | AutoQuest |
+| Client Windows | Moteur | AutoQuest |
 | :--- | :---: | :--- |
 | **Sparkle (Windows x64)** | Natif (Rust + WebView2) | Intégré dès l’installation avec BDVencord, BetterAnimations, thèmes et Mode éco |
-| Discord classique, PTB, Canary et Development | Oui | BDVencord ou BetterDiscord si l’édition est reconnue par l’assistant officiel |
-| Vesktop installé ou portable | Oui | Avec BDVencord |
-| Yapfast | Oui | Incompatible |
+| Discord classique, PTB, Canary et Development | BDVencord / BetterDiscord | Installation manuelle via `AutoQuest.plugin.js` |
+| Vesktop installé ou portable | BDVencord | Installation manuelle via `AutoQuest.plugin.js` |
+| Yapfast | — | Incompatible |
 
-AutoQuest utilise BdApi. Aucune version native pour Vencord standard n’est disponible. Sur Discord, retire le moteur actuel avant de passer à BetterDiscord ou de le remplacer par BDVencord. Les éditions de Discord partagent habituellement le dossier des plugins du même moteur.
+AutoQuest utilise BdApi. Aucune version native pour Vencord standard n’est disponible.
 
 ## Questions fréquentes
 
 <details>
 <summary><b>Comment vérifier le téléchargement ?</b></summary>
 
-Les exécutables Windows sont non signés. Compare l’empreinte SHA-256 indiquée dans les [notes de version](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) avec le résultat de cette commande PowerShell dans le dossier du téléchargement.
+L’exécutable Windows est non signé. Compare l’empreinte SHA-512 indiquée dans `latest.yml` sur les [notes de version](https://github.com/lowserzeditexe-lab/Sparkle/releases/latest) avec le résultat de cette commande PowerShell dans le dossier du téléchargement.
 
 ```powershell
-Get-FileHash .\Sparkle-Setup.exe, .\Sparkle-Installer.exe -Algorithm SHA256
+Get-FileHash .\Sparkle-Setup.exe -Algorithm SHA512
 ```
 
 </details>
@@ -127,7 +105,7 @@ Get-FileHash .\Sparkle-Setup.exe, .\Sparkle-Installer.exe -Algorithm SHA256
 <details>
 <summary><b>Comment revenir à ma configuration précédente ?</b></summary>
 
-Sparkle Client utilise un profil séparé (`%APPDATA%\SparkleClient`) et peut être désinstallé depuis les paramètres Windows sans toucher à Discord. Sur Discord/Vesktop, désactive AutoQuest dans les réglages de ton moteur ou choisis **Désinstaller** dans Sparkle Installer.
+Sparkle utilise un profil séparé (`%APPDATA%\SparkleClient`) et peut être désinstallé depuis les paramètres Windows sans toucher à Discord. Sur Discord/Vesktop, désactive AutoQuest dans les réglages de ton moteur.
 
 </details>
 
@@ -138,12 +116,11 @@ Sparkle Client utilise un profil séparé (`%APPDATA%\SparkleClient`) et peut ê
 
 | Composant | Contenu |
 | --- | --- |
-| [Sparkle Installer](windows/app) | Interface Electron, détection des clients et installation multi-clients sous Windows |
 | [Plugins de la suite](plugins) | Catalogue et organisation des plugins |
 | [AutoQuest](plugins/autoquest) | Intégration JavaScript, moteur Rust compilé en WebAssembly, interface et tests |
-| [Plugin embarqué](windows/payload/AutoQuest.plugin.js) | Plugin inclus dans Sparkle 0.1.88 (Rust + WebView2) et Sparkle Installer 1.3.0 |
+| [Plugin embarqué](windows/payload/AutoQuest.plugin.js) | Plugin inclus dans Sparkle 0.1.88 (Rust + WebView2) |
 
-Pour compiler et tester AutoQuest, suis le [guide de compilation](plugins/autoquest/docs/BUILD.md). Les versions du plugin, du client et de l’installeur évoluent indépendamment.
+Pour compiler et tester AutoQuest, suis le [guide de compilation](plugins/autoquest/docs/BUILD.md). Les versions du plugin et du client évoluent indépendamment.
 
 [Signaler un problème](https://github.com/lowserzeditexe-lab/Sparkle/issues/new) · [Toutes les versions](https://github.com/lowserzeditexe-lab/Sparkle/releases)
 
